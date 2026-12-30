@@ -1,0 +1,389 @@
+import {
+  DOCUMENTARY_CHAPTERS,
+  TOTAL_DURATION_SECONDS,
+} from '../data/documentaryData';
+import type { DocumentaryAudioEngine } from '../audio/audioEngine';
+import {
+  CHAPTER_MOTION,
+  drawAtmosphericOverlays,
+  drawCoverImage,
+  easeInOut,
+} from './../three/fallbackStage';
+
+export interface VideoExportOptions {
+  mode: 'reel' | 'full'; // 'reel' = 28s highlight (4s/chapter), 'full' = 180s full film
+  resolution: '1080p' | '720p';
+  audioEngine: DocumentaryAudioEngine | null;
+  onProgress: (progress: number, elapsedSec: number, totalSec: number, chapterTitle: string) => void;
+}
+
+export interface VideoExportHandle {
+  promise: Promise<{ blob: Blob; url: string; mimeType: string; extension: string }>;
+  stopEarly: () => void;
+}
+
+function wrapText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let current = '';
+  for (const word of words) {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function pickSupportedMimeType(): { mimeType: string; extension: string } {
+  const candidates: Array<{ mimeType: string; extension: string }> = [
+    { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', extension: 'mp4' },
+    { mimeType: 'video/mp4', extension: 'mp4' },
+    { mimeType: 'video/webm;codecs=vp9,opus', extension: 'webm' },
+    { mimeType: 'video/webm;codecs=vp8,opus', extension: 'webm' },
+    { mimeType: 'video/webm', extension: 'webm' },
+  ];
+  for (const c of candidates) {
+    if (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(c.mimeType)) {
+      return c;
+    }
+  }
+  return { mimeType: 'video/webm', extension: 'webm' };
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(img);
+    img.src = src;
+  });
+}
+
+/**
+ * Renders the documentary into a real downloadable MP4/WebM video animation file
+ * with burned-in opening title, chapter lower-thirds, narration captions, golden-hour
+ * volumetric sun rays, flying seabirds, smooth Ken Burns motion, and muxed soundtrack.
+ */
+export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExportHandle {
+  const width = opts.resolution === '1080p' ? 1920 : 1280;
+  const height = opts.resolution === '1080p' ? 1080 : 720;
+  const targetDuration = opts.mode === 'reel' ? 28 : TOTAL_DURATION_SECONDS;
+  const fps = 30;
+
+  let cancelled = false;
+  let recorder: MediaRecorder | null = null;
+  let rafId = 0;
+
+  const stopEarly = () => {
+    cancelled = true;
+    if (recorder && recorder.state === 'recording') {
+      recorder.stop();
+    }
+  };
+
+  const promise = (async () => {
+    if (typeof MediaRecorder === 'undefined') {
+      throw new Error('Seu navegador não suporta gravação direta de vídeo.');
+    }
+
+    // Preload all 6 photorealistic plates so every frame is crisp with zero blank pops
+    const uniquePaths = Array.from(
+      new Set(
+        Object.values(CHAPTER_MOTION).flatMap((m) =>
+          m.secondaryPlate ? [m.plate, m.secondaryPlate] : [m.plate],
+        ),
+      ),
+    );
+    const loadedImgs = await Promise.all(uniquePaths.map((p) => loadImage(p)));
+    const imageMap = new Map<string, HTMLImageElement>();
+    uniquePaths.forEach((p, idx) => imageMap.set(p, loadedImgs[idx]));
+
+    // Ensure soundtrack is active so audio stream muxes cleanly
+    opts.audioEngine?.start();
+    opts.audioEngine?.resume();
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d')!;
+
+    const videoStream = canvas.captureStream(fps);
+    const audioStream = opts.audioEngine?.getAudioStream();
+    const combinedTracks: MediaStreamTrack[] = [...videoStream.getVideoTracks()];
+    if (audioStream) {
+      combinedTracks.push(...audioStream.getAudioTracks());
+    }
+    const combinedStream = new MediaStream(combinedTracks);
+
+    const { mimeType, extension } = pickSupportedMimeType();
+    const bitrate = opts.resolution === '1080p' ? 7_500_000 : 4_200_000;
+
+    recorder = new MediaRecorder(combinedStream, {
+      mimeType,
+      videoBitsPerSecond: bitrate,
+    });
+
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const donePromise = new Promise<{ blob: Blob; url: string; mimeType: string; extension: string }>(
+      (resolve, reject) => {
+        recorder!.onstop = () => {
+          cancelAnimationFrame(rafId);
+          const blob = new Blob(chunks, { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          resolve({ blob, url, mimeType, extension });
+        };
+        recorder!.onerror = () => {
+          cancelAnimationFrame(rafId);
+          reject(new Error('Falha ao codificar o arquivo de vídeo.'));
+        };
+      },
+    );
+
+    recorder.start(250);
+    const startWall = performance.now();
+
+    const drawFrame = () => {
+      const elapsedSec = (performance.now() - startWall) / 1000;
+      const clampedSec = Math.min(targetDuration, elapsedSec);
+
+      // Map export timeline cleanly to documentary chapter timeline
+      let docTime: number;
+      let chIdx: number;
+      let localNorm: number;
+      if (opts.mode === 'reel') {
+        const segDur = targetDuration / DOCUMENTARY_CHAPTERS.length; // 4s per chapter
+        chIdx = Math.min(
+          DOCUMENTARY_CHAPTERS.length - 1,
+          Math.floor(clampedSec / segDur),
+        );
+        localNorm = Math.min(1, (clampedSec - chIdx * segDur) / segDur);
+        const chObj = DOCUMENTARY_CHAPTERS[chIdx];
+        docTime = chObj.startTime + localNorm * (chObj.endTime - chObj.startTime);
+      } else {
+        docTime = clampedSec;
+        chIdx = 0;
+        for (let i = DOCUMENTARY_CHAPTERS.length - 1; i >= 0; i--) {
+          if (docTime >= DOCUMENTARY_CHAPTERS[i].startTime) {
+            chIdx = i;
+            break;
+          }
+        }
+        const chObj = DOCUMENTARY_CHAPTERS[chIdx];
+        localNorm = Math.min(
+          1,
+          Math.max(0, (docTime - chObj.startTime) / (chObj.endTime - chObj.startTime)),
+        );
+      }
+
+      const chapter = DOCUMENTARY_CHAPTERS[chIdx];
+      opts.audioEngine?.setChapter(chapter.id);
+
+      // Base warm dark canvas
+      ctx.fillStyle = '#090b0f';
+      ctx.fillRect(0, 0, width, height);
+
+      const motion = CHAPTER_MOTION[chapter.id] || CHAPTER_MOTION[7];
+      const eased = easeInOut(localNorm);
+      const scale = motion.fromScale + (motion.toScale - motion.fromScale) * eased;
+      const panX = motion.fromX + (motion.toX - motion.fromX) * eased;
+      const panY = motion.fromY + (motion.toY - motion.fromY) * eased;
+
+      const primaryImg = imageMap.get(motion.plate);
+      if (primaryImg) {
+        drawCoverImage(ctx, primaryImg, width, height, scale, panX, panY, 1);
+      }
+
+      if (motion.secondaryPlate) {
+        const secImg = imageMap.get(motion.secondaryPlate);
+        if (secImg) {
+          drawCoverImage(
+            ctx,
+            secImg,
+            width,
+            height,
+            scale * 1.02,
+            -panX * 0.6,
+            -panY * 0.5,
+            easeInOut(localNorm),
+          );
+        }
+      }
+
+      // Cross-dissolve into next chapter
+      const fadeStart = opts.mode === 'reel' ? 0.78 : 0.88;
+      if (chIdx < DOCUMENTARY_CHAPTERS.length - 1 && localNorm > fadeStart) {
+        const nextMotion = CHAPTER_MOTION[DOCUMENTARY_CHAPTERS[chIdx + 1].id] || CHAPTER_MOTION[7];
+        const nextImg = imageMap.get(nextMotion.plate);
+        const bt = easeInOut((localNorm - fadeStart) / (1 - fadeStart));
+        if (nextImg) {
+          drawCoverImage(
+            ctx,
+            nextImg,
+            width,
+            height,
+            nextMotion.fromScale,
+            nextMotion.fromX,
+            nextMotion.fromY,
+            bt,
+          );
+        }
+      }
+
+      // Volumetric sun rays, coastal shimmer, seabirds, golden motes, vignette
+      drawAtmosphericOverlays(
+        ctx,
+        width,
+        height,
+        elapsedSec,
+        motion.tint,
+        motion.rayColor,
+        motion.hasBirds,
+      );
+
+      // Opening title fade card (first 3.2s in reel, first 5.5s in full)
+      const titleEnd = opts.mode === 'reel' ? 3.2 : 5.5;
+      if (clampedSec < titleEnd) {
+        const titleAlpha =
+          clampedSec < 0.7
+            ? clampedSec / 0.7
+            : clampedSec > titleEnd - 1.1
+              ? Math.max(0, (titleEnd - clampedSec) / 1.1)
+              : 1;
+        ctx.save();
+        ctx.globalAlpha = titleAlpha;
+        const scrim = ctx.createRadialGradient(
+          width / 2,
+          height / 2,
+          0,
+          width / 2,
+          height / 2,
+          width * 0.45,
+        );
+        scrim.addColorStop(0, 'rgba(6, 8, 12, 0.72)');
+        scrim.addColorStop(1, 'rgba(6, 8, 12, 0)');
+        ctx.fillStyle = scrim;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e2a84b';
+        ctx.font = `500 ${Math.round(height * 0.02)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText('INHAMBANE PROVINCE · MOZAMBIQUE', width / 2, height * 0.42);
+
+        ctx.fillStyle = '#f8f3ea';
+        ctx.font = `600 ${Math.round(height * 0.115)}px "Cormorant Garamond", Georgia, serif`;
+        ctx.fillText('MAXIXE', width / 2, height * 0.525);
+
+        ctx.fillStyle = '#ede5d6';
+        ctx.font = `italic 400 ${Math.round(height * 0.032)}px "Cormorant Garamond", Georgia, serif`;
+        ctx.fillText(
+          'From the Origins of Humanity to the City of the Future',
+          width / 2,
+          height * 0.585,
+        );
+        ctx.restore();
+      } else {
+        // Chapter lower-third badge (top-left editorial label)
+        const cardAlpha =
+          localNorm < 0.15
+            ? localNorm / 0.15
+            : localNorm > 0.85
+              ? (1 - localNorm) / 0.15
+              : 1;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, cardAlpha));
+        const grad = ctx.createLinearGradient(0, 0, 0, height * 0.18);
+        grad.addColorStop(0, 'rgba(6,8,12,0.58)');
+        grad.addColorStop(1, 'rgba(6,8,12,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height * 0.18);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#e2a84b';
+        ctx.font = `500 ${Math.round(height * 0.019)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText(
+          `CHAPTER ${chapter.id} · ${chapter.eraLabel.toUpperCase()}`,
+          width * 0.045,
+          height * 0.068,
+        );
+        ctx.fillStyle = '#f8f3ea';
+        ctx.font = `600 ${Math.round(height * 0.042)}px "Cormorant Garamond", Georgia, serif`;
+        ctx.fillText(chapter.title, width * 0.045, height * 0.112);
+        ctx.restore();
+
+        // Burned-in narration subtitle bar
+        const cue =
+          opts.mode === 'reel'
+            ? chapter.narration[0]
+            : chapter.narration.find((c) => {
+                const off = docTime - chapter.startTime;
+                return off >= c.startOffset && off <= c.endOffset;
+              });
+        if (cue) {
+          ctx.save();
+          const bGrad = ctx.createLinearGradient(0, height * 0.78, 0, height);
+          bGrad.addColorStop(0, 'rgba(6,8,12,0)');
+          bGrad.addColorStop(1, 'rgba(6,8,12,0.78)');
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(0, height * 0.78, width, height * 0.22);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f8f3ea';
+          const fontSize = Math.round(height * 0.029);
+          ctx.font = `500 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+          const lines = wrapText(ctx, cue.text, width * 0.74);
+          const lineH = fontSize * 1.38;
+          const startY = height * 0.905 - ((lines.length - 1) * lineH) / 2;
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, width / 2, startY + idx * lineH);
+          });
+          ctx.restore();
+        }
+      }
+
+      // Smooth fade-in from black (first 0.8s) and fade-out to black (last 1.8s)
+      if (clampedSec < 0.8) {
+        ctx.fillStyle = `rgba(6,8,12,${1 - clampedSec / 0.8})`;
+        ctx.fillRect(0, 0, width, height);
+      } else if (clampedSec > targetDuration - 1.8) {
+        ctx.fillStyle = `rgba(6,8,12,${Math.min(1, (clampedSec - (targetDuration - 1.8)) / 1.8)})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      opts.onProgress(
+        Math.min(1, clampedSec / targetDuration),
+        clampedSec,
+        targetDuration,
+        chapter.title,
+      );
+
+      if (cancelled || elapsedSec >= targetDuration) {
+        if (recorder && recorder.state === 'recording') {
+          recorder.stop();
+        }
+        return;
+      }
+
+      rafId = requestAnimationFrame(drawFrame);
+    };
+
+    rafId = requestAnimationFrame(drawFrame);
+    return donePromise;
+  })();
+
+  return { promise, stopEarly };
+}

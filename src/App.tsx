@@ -1,0 +1,628 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Camera,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  Film,
+  Image as ImageIcon,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+  Subtitles,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import {
+  DOCUMENTARY_CHAPTERS,
+  formatTimecode,
+  getActiveNarration,
+  getChapterAtTime,
+  TOTAL_DURATION_SECONDS,
+} from './data/documentaryData';
+import { createDocumentaryScene, type SceneControllerAPI } from './three/sceneController';
+import { DocumentaryAudioEngine } from './audio/audioEngine';
+import { PlatesGallery } from './components/PlatesGallery';
+import { VideoExportModal } from './components/VideoExportModal';
+
+export default function App() {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const controllerRef = useRef<SceneControllerAPI | null>(null);
+  const audioRef = useRef<DocumentaryAudioEngine | null>(null);
+
+  const [hasStarted, setHasStarted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(148);
+  const [freeCamera, setFreeCamera] = useState(false);
+  const [letterbox16x9, setLetterbox16x9] = useState(false);
+  const [showCaptions, setShowCaptions] = useState(true);
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(0.62);
+  const [platesOpen, setPlatesOpen] = useState(false);
+  const [platesInitialIdx, setPlatesInitialIdx] = useState(0);
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
+  const [renderMode, setRenderMode] = useState<'webgl' | 'fallback'>('webgl');
+  const [hoverTime, setHoverTime] = useState<number | null>(null);
+  const [hoverPct, setHoverPct] = useState(0);
+  const [exportNotice, setExportNotice] = useState(false);
+
+  const activeChapter = useMemo(() => getChapterAtTime(currentTime), [currentTime]);
+  const activeNarration = useMemo(() => getActiveNarration(currentTime), [currentTime]);
+
+  // Mount Three.js scene exactly once
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    const audio = new DocumentaryAudioEngine();
+    audioRef.current = audio;
+
+    const controller = createDocumentaryScene(
+      container,
+      (nextTime) => {
+        setCurrentTime(nextTime);
+        if (nextTime >= TOTAL_DURATION_SECONDS) {
+          setIsPlaying(false);
+        }
+      },
+      () => {
+        setContextLost(true);
+      },
+      (mode) => {
+        setRenderMode(mode);
+      },
+    );
+    controllerRef.current = controller;
+
+    return () => {
+      controller.dispose();
+      audio.dispose();
+      controllerRef.current = null;
+      audioRef.current = null;
+    };
+  }, []);
+
+  // Sync audio chapter harmonic mood whenever chapter changes
+  useEffect(() => {
+    audioRef.current?.setChapter(activeChapter.id);
+  }, [activeChapter.id]);
+
+  // Start the documentary from 00:00 with full audio
+  const handleStartDocumentary = useCallback(() => {
+    setHasStarted(true);
+    setFreeCamera(false);
+    setCurrentTime(0);
+    setIsPlaying(true);
+    controllerRef.current?.setFreeCamera(false);
+    controllerRef.current?.setDocumentaryTime(0);
+    controllerRef.current?.setPlaying(true);
+    audioRef.current?.start();
+    audioRef.current?.setChapter(1);
+    audioRef.current?.resume();
+  }, []);
+
+  const handleTogglePlay = useCallback(() => {
+    if (!hasStarted) {
+      handleStartDocumentary();
+      return;
+    }
+    setIsPlaying((prev) => {
+      const next = !prev;
+      if (next && currentTime >= TOTAL_DURATION_SECONDS - 0.1) {
+        setCurrentTime(0);
+        controllerRef.current?.setDocumentaryTime(0);
+      }
+      controllerRef.current?.setPlaying(next);
+      if (next) {
+        audioRef.current?.resume();
+      } else {
+        audioRef.current?.pause();
+      }
+      return next;
+    });
+  }, [currentTime, handleStartDocumentary, hasStarted]);
+
+  const handleSeek = useCallback((seconds: number) => {
+    const clamped = Math.max(0, Math.min(TOTAL_DURATION_SECONDS, seconds));
+    setCurrentTime(clamped);
+    setHasStarted(true);
+    controllerRef.current?.setDocumentaryTime(clamped);
+  }, []);
+
+  const handleJumpChapter = useCallback((startTime: number) => {
+    setHasStarted(true);
+    setFreeCamera(false);
+    setCurrentTime(startTime);
+    setIsPlaying(true);
+    controllerRef.current?.setFreeCamera(false);
+    controllerRef.current?.setDocumentaryTime(startTime);
+    controllerRef.current?.setPlaying(true);
+    audioRef.current?.resume();
+  }, []);
+
+  const handleStepChapter = useCallback(
+    (delta: -1 | 1) => {
+      const idx = DOCUMENTARY_CHAPTERS.findIndex((c) => c.id === activeChapter.id);
+      const nextIdx = Math.max(0, Math.min(DOCUMENTARY_CHAPTERS.length - 1, idx + delta));
+      handleSeek(DOCUMENTARY_CHAPTERS[nextIdx].startTime);
+    },
+    [activeChapter.id, handleSeek],
+  );
+
+  const handleToggleFreeCamera = useCallback(() => {
+    setFreeCamera((prev) => {
+      const next = !prev;
+      controllerRef.current?.setFreeCamera(next);
+      return next;
+    });
+  }, []);
+
+  const handleToggleMute = useCallback(() => {
+    setMuted((prev) => {
+      const next = !prev;
+      audioRef.current?.setMuted(next);
+      return next;
+    });
+  }, []);
+
+  const handleVolumeChange = useCallback((value: number) => {
+    setVolume(value);
+    if (value > 0) {
+      setMuted(false);
+      audioRef.current?.setMuted(false);
+    }
+    audioRef.current?.setVolume(value);
+  }, []);
+
+  const handleExport4K = useCallback(() => {
+    controllerRef.current?.export4KSnapshot(currentTime);
+    setExportNotice(true);
+    window.setTimeout(() => setExportNotice(false), 2600);
+  }, [currentTime]);
+
+  const handleOpenVideoExport = useCallback(() => {
+    setIsPlaying(false);
+    controllerRef.current?.setPlaying(false);
+    setVideoModalOpen(true);
+  }, []);
+
+  // Keyboard shortcuts: Space (play/pause), H (hide/show controls), Left/Right (±5s)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (platesOpen || videoModalOpen) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handleTogglePlay();
+      } else if (e.key === 'h' || e.key === 'H') {
+        setControlsVisible((v) => !v);
+      } else if (e.key === 'ArrowRight') {
+        handleSeek(currentTime + 5);
+      } else if (e.key === 'ArrowLeft') {
+        handleSeek(currentTime - 5);
+      } else if (e.key === 'c' || e.key === 'C') {
+        setShowCaptions((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [currentTime, handleSeek, handleTogglePlay, platesOpen, videoModalOpen]);
+
+  const progressPct = (currentTime / TOTAL_DURATION_SECONDS) * 100;
+
+  return (
+    <div className="relative h-screen w-screen overflow-hidden bg-[#090b0f] select-none">
+      {/* Isolated WebGL canvas host */}
+      <div
+        ref={mountRef}
+        className={`absolute inset-0 ${freeCamera ? 'cursor-grab active:cursor-grabbing' : ''}`}
+      />
+
+      {/* Subtle cinema vignette */}
+      <div className="cinema-vignette pointer-events-none absolute inset-0 z-10" />
+
+      {/* Optional 16:9 letterbox frame preview */}
+      {letterbox16x9 && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[calc((100vh-56.25vw)/2)] min-h-0 bg-black" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[calc((100vh-56.25vw)/2)] min-h-0 bg-black" />
+        </>
+      )}
+
+      {/* WebGL context-loss fallback */}
+      {contextLost && (
+        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-[#090b0f] px-6 text-center">
+          <h1 className="font-display text-4xl text-[#f4efe6]">Graphics Context Interrupted</h1>
+          <p className="mt-2 max-w-md text-sm text-[#c8bfb0]">
+            The 3D viewport was paused by your browser. You can still browse the documentary reference plates.
+          </p>
+          <button
+            type="button"
+            onClick={() => setPlatesOpen(true)}
+            className="mt-5 rounded-md bg-[#d99b43] px-5 py-2.5 text-sm font-semibold text-[#090b0f]"
+          >
+            Open Reference Plates
+          </button>
+        </div>
+      )}
+
+      {/* Minimal top overlay bar (unobtrusive, no pill boxes, no backdrop blur) */}
+      <header
+        className={`absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-6 px-6 py-4 transition-opacity duration-300 ${
+          hasStarted && controlsVisible ? 'opacity-100' : hasStarted ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
+        style={{
+          background: 'linear-gradient(to bottom, rgba(8,10,14,0.72) 0%, rgba(8,10,14,0) 100%)',
+        }}
+      >
+        <div className="min-w-0 flex items-center gap-3">
+          <span className="font-display text-2xl font-semibold tracking-wide text-[#f8f3ea] whitespace-nowrap shrink-0">
+            Maxixe
+          </span>
+          {hasStarted && (
+            <div className="hidden sm:flex items-center gap-2 text-xs text-[#e0d6c5] truncate">
+              <span className="text-white/35" aria-hidden="true">·</span>
+              <span className="text-[#e2a84b] whitespace-nowrap">Chapter {activeChapter.id}</span>
+              <span className="text-white/35" aria-hidden="true">·</span>
+              <span className="truncate">{activeChapter.title}</span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              const pIdx = DOCUMENTARY_CHAPTERS.slice(0, activeChapter.id).filter((c) => c.plateImage).length - 1;
+              setPlatesInitialIdx(Math.max(0, pIdx));
+              setPlatesOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#0b0d12]/80 px-3 py-1.5 text-xs font-medium text-[#f0e9dd] border border-white/15 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0"
+          >
+            <ImageIcon className="w-3.5 h-3.5" />
+            Plates
+          </button>
+          {renderMode === 'webgl' && (
+            <button
+              type="button"
+              onClick={handleToggleFreeCamera}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                freeCamera
+                  ? 'bg-[#d99b43] text-[#090b0f] border-[#d99b43]'
+                  : 'bg-[#0b0d12]/80 text-[#f0e9dd] border-white/15 hover:bg-[#191d26]'
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5" />
+              {freeCamera ? 'Free Camera' : 'Orbit'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setLetterbox16x9((v) => !v)}
+            className={`hidden md:inline-flex items-center rounded-md px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+              letterbox16x9
+                ? 'bg-[#f4efe6] text-[#090b0f] border-[#f4efe6]'
+                : 'bg-[#0b0d12]/80 text-[#f0e9dd] border-white/15 hover:bg-[#191d26]'
+            }`}
+          >
+            16:9
+          </button>
+        </div>
+      </header>
+
+      {/* Opening title lockup over the live animated 3D Maxixe sunrise bay */}
+      {!hasStarted && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center">
+          <div
+            className="pointer-events-auto max-w-2xl px-6 py-8"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(8,10,14,0.68) 0%, rgba(8,10,14,0.34) 55%, rgba(8,10,14,0) 100%)',
+            }}
+          >
+            <p className="text-xs tracking-[0.22em] text-[#e2a84b]">
+              Inhambane Province · Mozambique
+            </p>
+            <h1 className="mt-3 font-display text-6xl sm:text-7xl md:text-8xl font-semibold leading-[0.95] tracking-tight text-[#f8f3ea]">
+              Maxixe
+            </h1>
+            <p className="mt-3 font-display text-xl sm:text-2xl italic text-[#ede5d6] text-balance">
+              From the Origins of Humanity to the City of the Future
+            </p>
+            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-[#cfc6b6] font-mono-tabular">
+              <span>03:00</span>
+              <span className="text-white/30" aria-hidden="true">·</span>
+              <span>7 Chapters</span>
+              <span className="text-white/30" aria-hidden="true">·</span>
+              <span>16:9</span>
+              <span className="text-white/30" aria-hidden="true">·</span>
+              <span>3840 × 2160 Export</span>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleStartDocumentary}
+                className="inline-flex items-center gap-2 rounded-md bg-[#d99b43] px-6 py-3 text-sm font-semibold text-[#0b0d11] hover:bg-[#e5ae5a] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                Play Documentary
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenVideoExport}
+                className="inline-flex items-center gap-2 rounded-md bg-[#0b0d12]/84 px-5 py-3 text-sm font-medium text-[#f4efe6] border border-[#d99b43]/55 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Film className="w-4 h-4 text-[#e2a84b]" />
+                Export Video
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlatesInitialIdx(0);
+                  setPlatesOpen(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-md bg-[#0b0d12]/80 px-5 py-3 text-sm font-medium text-[#f4efe6] border border-white/20 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <ImageIcon className="w-4 h-4" />
+                Reference Plates
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Subtle free-camera hint */}
+      {hasStarted && freeCamera && (
+        <div className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-20 rounded-md bg-[#090b0f]/82 px-3 py-1.5 text-xs text-[#e2d8c7] border border-white/15 whitespace-nowrap">
+          Drag to orbit · Scroll to zoom · Switch back to cinema camera anytime
+        </div>
+      )}
+
+      {/* Export snapshot toast */}
+      {exportNotice && (
+        <div className="pointer-events-none absolute top-16 right-6 z-30 rounded-md bg-[#0b0d12]/92 px-3.5 py-2 text-xs text-[#f4efe6] border border-[#d99b43]/50 whitespace-nowrap">
+          4K frame saved as PNG
+        </div>
+      )}
+
+      {/* Documentary Narration Subtitles (positioned cleanly above bottom dock) */}
+      {hasStarted && showCaptions && activeNarration && (
+        <div
+          className={`pointer-events-none fixed inset-x-0 z-20 flex flex-col items-center px-6 text-center transition-all duration-300 ${
+            controlsVisible ? 'bottom-[116px]' : 'bottom-10'
+          }`}
+        >
+          <div className="max-w-3xl rounded-md bg-[#080a0e]/78 px-5 py-2.5 border border-white/10">
+            <p className="text-sm sm:text-base leading-relaxed text-[#f8f3ea]">
+              {activeNarration.text}
+            </p>
+            {activeNarration.contextNote && (
+              <p className="mt-1 text-[11px] italic text-[#d8b882]">
+                {activeNarration.contextNote}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Collapsible Unified Bottom Control Dock */}
+      {hasStarted && (
+        <div className="fixed bottom-4 left-1/2 z-20 w-[min(960px,94vw)] -translate-x-1/2 flex flex-col items-center">
+          {/* Collapse / Expand tab attached to top edge */}
+          <button
+            type="button"
+            onClick={() => setControlsVisible((v) => !v)}
+            className="mb-1.5 inline-flex items-center gap-1 rounded-t-md bg-[#0b0d12]/86 px-3 py-1 text-[11px] font-medium text-[#d8cfc0] border border-b-0 border-white/12 hover:text-[#f8f3ea] transition-colors whitespace-nowrap"
+            aria-label={controlsVisible ? 'Hide controls' : 'Show controls'}
+          >
+            {controlsVisible ? (
+              <>
+                <ChevronDown className="w-3.5 h-3.5" />
+                Hide Controls
+              </>
+            ) : (
+              <>
+                <ChevronUp className="w-3.5 h-3.5" />
+                Show Controls
+              </>
+            )}
+          </button>
+
+          {controlsVisible && (
+            <div className="w-full rounded-lg bg-[#0b0d12]/90 border border-white/14 px-4 py-3 shadow-2xl">
+              {/* Chapter Quick Selector Row */}
+              <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                {DOCUMENTARY_CHAPTERS.map((ch) => {
+                  const active = ch.id === activeChapter.id;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => handleSeek(ch.startTime)}
+                      className={`px-2.5 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        active
+                          ? 'bg-[#d99b43] text-[#090b0f]'
+                          : 'text-[#d4cab9] hover:bg-white/10 hover:text-[#f8f3ea]'
+                      }`}
+                    >
+                      {ch.id}. {ch.shortTitle}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Segmented 180-second Timeline Scrubber */}
+              <div
+                className="relative mb-3 flex h-4 cursor-pointer items-center"
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                  handleSeek(pct * TOTAL_DURATION_SECONDS);
+                }}
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                  setHoverPct(pct * 100);
+                  setHoverTime(pct * TOTAL_DURATION_SECONDS);
+                }}
+                onMouseLeave={() => setHoverTime(null)}
+                role="slider"
+                aria-label="Documentary timeline"
+                aria-valuemin={0}
+                aria-valuemax={TOTAL_DURATION_SECONDS}
+                aria-valuenow={Math.round(currentTime)}
+              >
+                <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/18">
+                  <div
+                    className="absolute inset-y-0 left-0 bg-[#d99b43]"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                  {/* Chapter divider ticks */}
+                  {DOCUMENTARY_CHAPTERS.slice(1).map((ch) => (
+                    <div
+                      key={ch.id}
+                      className="absolute inset-y-0 w-[2px] bg-[#090b0f]"
+                      style={{ left: `${(ch.startTime / TOTAL_DURATION_SECONDS) * 100}%` }}
+                    />
+                  ))}
+                </div>
+                <div
+                  className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f8f3ea] border-2 border-[#d99b43]"
+                  style={{ left: `${progressPct}%` }}
+                />
+                {hoverTime !== null && (
+                  <div
+                    className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded bg-[#090b0f]/95 px-2 py-0.5 text-[10px] font-mono-tabular text-[#f4efe6] border border-white/15 whitespace-nowrap"
+                    style={{ left: `${hoverPct}%` }}
+                  >
+                    {formatTimecode(hoverTime)} · {getChapterAtTime(hoverTime).shortTitle}
+                  </div>
+                )}
+              </div>
+
+              {/* Transport & utility row */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleStepChapter(-1)}
+                    className="flex h-8 w-8 items-center justify-center rounded-md text-[#e6dfd2] hover:bg-white/10 transition-colors"
+                    aria-label="Previous chapter"
+                  >
+                    <SkipBack className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleTogglePlay}
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d99b43] text-[#090b0f] hover:bg-[#e5ad59] transition-colors cursor-pointer"
+                    aria-label={isPlaying ? 'Pause documentary' : 'Play documentary'}
+                  >
+                    {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStepChapter(1)}
+                    className="flex h-8 w-8 items-center justify-center rounded-md text-[#e6dfd2] hover:bg-white/10 transition-colors"
+                    aria-label="Next chapter"
+                  >
+                    <SkipForward className="w-4 h-4" />
+                  </button>
+                  <div className="ml-1 font-mono-tabular text-xs text-[#e6dfd2] whitespace-nowrap">
+                    {formatTimecode(currentTime)}
+                    <span className="mx-1 text-white/35">/</span>
+                    <span className="text-[#a89f91]">{formatTimecode(TOTAL_DURATION_SECONDS)}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  {/* Audio Mute & Volume */}
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleToggleMute}
+                      className="flex h-8 w-8 items-center justify-center rounded-md text-[#e6dfd2] hover:bg-white/10 transition-colors"
+                      aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+                    >
+                      {muted || volume === 0 ? (
+                        <VolumeX className="w-4 h-4 text-[#a89f91]" />
+                      ) : (
+                        <Volume2 className="w-4 h-4" />
+                      )}
+                    </button>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.02}
+                      value={muted ? 0 : volume}
+                      onChange={(e) => handleVolumeChange(Number(e.target.value))}
+                      className="doc-slider hidden sm:block w-16"
+                      aria-label="Soundtrack volume"
+                    />
+                  </div>
+
+                  {/* Captions Toggle */}
+                  <button
+                    type="button"
+                    onClick={() => setShowCaptions((v) => !v)}
+                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                      showCaptions
+                        ? 'bg-white/12 text-[#f8f3ea] border-white/25'
+                        : 'text-[#b5ac9e] border-white/10 hover:bg-white/10'
+                    }`}
+                    aria-label="Toggle captions"
+                  >
+                    <Subtitles className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Captions</span>
+                  </button>
+
+                  {/* Export Video Animation */}
+                  <button
+                    type="button"
+                    onClick={handleOpenVideoExport}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#d99b43]/18 px-2.5 py-1.5 text-xs font-medium text-[#f6e3bf] border border-[#d99b43]/45 hover:bg-[#d99b43]/30 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    title="Render and download video animation (MP4/WebM)"
+                  >
+                    <Film className="w-3.5 h-3.5 text-[#e2a84b]" />
+                    <span className="hidden sm:inline">Video</span>
+                  </button>
+
+                  {/* 4K UHD Snapshot Export */}
+                  <button
+                    type="button"
+                    onClick={handleExport4K}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1.5 text-xs font-medium text-[#f4efe6] border border-white/15 hover:bg-white/20 transition-colors whitespace-nowrap shrink-0"
+                    title="Export current frame as 4K UHD PNG (3840 × 2160)"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">4K Still</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Photorealistic 16:9 Documentary Reference Plates Modal */}
+      <PlatesGallery
+        open={platesOpen}
+        initialIndex={platesInitialIdx}
+        onClose={() => setPlatesOpen(false)}
+        onJumpToChapter={handleJumpChapter}
+      />
+
+      {/* Video Animation Exporter & Preview Player Modal */}
+      <VideoExportModal
+        open={videoModalOpen}
+        audioEngine={audioRef.current}
+        onClose={() => setVideoModalOpen(false)}
+      />
+    </div>
+  );
+}

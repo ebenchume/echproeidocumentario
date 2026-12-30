@@ -1,0 +1,6 @@
+{
+  "name": "Maxixe — Historical Documentary",
+  "description": "A 180-second interactive 3D historical documentary tracing Mozambique's human story from ancient coastal origins to modern Maxixe on Inhambane Bay.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
