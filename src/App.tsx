@@ -17,10 +17,15 @@ import {
 import {
   DOCUMENTARY_CHAPTERS,
   formatTimecode,
-  getActiveNarration,
   getChapterAtTime,
   TOTAL_DURATION_SECONDS,
 } from './data/documentaryData';
+import {
+  getLocalizedChapterText,
+  LANGUAGE_OPTIONS,
+  UI_STRINGS,
+  type LanguageCode,
+} from './data/i18n';
 import { createDocumentaryScene, type SceneControllerAPI } from './three/sceneController';
 import { DocumentaryAudioEngine } from './audio/audioEngine';
 import { PlatesGallery } from './components/PlatesGallery';
@@ -31,6 +36,7 @@ export default function App() {
   const controllerRef = useRef<SceneControllerAPI | null>(null);
   const audioRef = useRef<DocumentaryAudioEngine | null>(null);
 
+  const [language, setLanguage] = useState<LanguageCode>('pt');
   const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(148);
@@ -49,8 +55,20 @@ export default function App() {
   const [hoverPct, setHoverPct] = useState(0);
   const [exportNotice, setExportNotice] = useState(false);
 
+  const t = UI_STRINGS[language];
   const activeChapter = useMemo(() => getChapterAtTime(currentTime), [currentTime]);
-  const activeNarration = useMemo(() => getActiveNarration(currentTime), [currentTime]);
+  const activeChapterText = useMemo(
+    () => getLocalizedChapterText(activeChapter.id, language),
+    [activeChapter.id, language],
+  );
+  const activeNarration = useMemo(() => {
+    const offset = currentTime - activeChapter.startTime;
+    const idx = activeChapter.narration.findIndex(
+      (cue) => offset >= cue.startOffset && offset <= cue.endOffset,
+    );
+    if (idx < 0) return null;
+    return activeChapterText.narration[idx] ?? null;
+  }, [activeChapter, activeChapterText, currentTime]);
 
   // Mount Three.js scene exactly once
   useEffect(() => {
@@ -236,16 +254,14 @@ export default function App() {
       {/* WebGL context-loss fallback */}
       {contextLost && (
         <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-[#090b0f] px-6 text-center">
-          <h1 className="font-display text-4xl text-[#f4efe6]">Graphics Context Interrupted</h1>
-          <p className="mt-2 max-w-md text-sm text-[#c8bfb0]">
-            The 3D viewport was paused by your browser. You can still browse the documentary reference plates.
-          </p>
+          <h1 className="font-display text-4xl text-[#f4efe6]">{t.contextLostTitle}</h1>
+          <p className="mt-2 max-w-md text-sm text-[#c8bfb0]">{t.contextLostBody}</p>
           <button
             type="button"
             onClick={() => setPlatesOpen(true)}
             className="mt-5 rounded-md bg-[#d99b43] px-5 py-2.5 text-sm font-semibold text-[#090b0f]"
           >
-            Open Reference Plates
+            {t.openPlatesButton}
           </button>
         </div>
       )}
@@ -261,19 +277,44 @@ export default function App() {
       >
         <div className="min-w-0 flex items-center gap-3">
           <span className="font-display text-2xl font-semibold tracking-wide text-[#f8f3ea] whitespace-nowrap shrink-0">
-            Maxixe
+            {t.appName}
           </span>
           {hasStarted && (
             <div className="hidden sm:flex items-center gap-2 text-xs text-[#e0d6c5] truncate">
               <span className="text-white/35" aria-hidden="true">·</span>
-              <span className="text-[#e2a84b] whitespace-nowrap">Chapter {activeChapter.id}</span>
+              <span className="text-[#e2a84b] whitespace-nowrap">
+                {t.chapterWord} {activeChapter.id}
+              </span>
               <span className="text-white/35" aria-hidden="true">·</span>
-              <span className="truncate">{activeChapter.title}</span>
+              <span className="truncate">{activeChapterText.title}</span>
             </div>
           )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {/* Language Segmented Control: PT | GTO | EN */}
+          <div
+            className="flex items-center rounded-md bg-[#0b0d12]/85 p-0.5 border border-white/15"
+            role="group"
+            aria-label="Language"
+          >
+            {LANGUAGE_OPTIONS.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                onClick={() => setLanguage(opt.code)}
+                title={opt.label}
+                className={`px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  language === opt.code
+                    ? 'bg-[#d99b43] text-[#090b0f]'
+                    : 'text-[#d8cfc0] hover:text-[#f8f3ea]'
+                }`}
+              >
+                {opt.shortLabel}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             onClick={() => {
@@ -284,7 +325,7 @@ export default function App() {
             className="inline-flex items-center gap-1.5 rounded-md bg-[#0b0d12]/80 px-3 py-1.5 text-xs font-medium text-[#f0e9dd] border border-white/15 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0"
           >
             <ImageIcon className="w-3.5 h-3.5" />
-            Plates
+            <span className="hidden sm:inline">{t.platesButton}</span>
           </button>
           {renderMode === 'webgl' && (
             <button
@@ -297,7 +338,7 @@ export default function App() {
               }`}
             >
               <Camera className="w-3.5 h-3.5" />
-              {freeCamera ? 'Free Camera' : 'Orbit'}
+              {freeCamera ? t.freeCameraButton : t.orbitButton}
             </button>
           )}
           <button
@@ -324,24 +365,27 @@ export default function App() {
                 'radial-gradient(ellipse at center, rgba(8,10,14,0.68) 0%, rgba(8,10,14,0.34) 55%, rgba(8,10,14,0) 100%)',
             }}
           >
-            <p className="text-xs tracking-[0.22em] text-[#e2a84b]">
-              Inhambane Province · Mozambique
-            </p>
+            <p className="text-xs tracking-[0.22em] text-[#e2a84b]">{t.regionKicker}</p>
             <h1 className="mt-3 font-display text-6xl sm:text-7xl md:text-8xl font-semibold leading-[0.95] tracking-tight text-[#f8f3ea]">
-              Maxixe
+              {t.heroTitle}
             </h1>
             <p className="mt-3 font-display text-xl sm:text-2xl italic text-[#ede5d6] text-balance">
-              From the Origins of Humanity to the City of the Future
+              {t.heroSubtitle}
             </p>
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-[#cfc6b6] font-mono-tabular">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[#cfc6b6] font-mono-tabular">
               <span>03:00</span>
               <span className="text-white/30" aria-hidden="true">·</span>
-              <span>7 Chapters</span>
+              <span>7 {t.chaptersWord}</span>
               <span className="text-white/30" aria-hidden="true">·</span>
               <span>16:9</span>
               <span className="text-white/30" aria-hidden="true">·</span>
-              <span>3840 × 2160 Export</span>
+              <span>{t.exportLabel}</span>
             </div>
+            {language === 'gto' && t.gitongaNote && (
+              <p className="mt-2.5 text-[11px] italic text-[#d8b882] max-w-md mx-auto">
+                {t.gitongaNote}
+              </p>
+            )}
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <button
@@ -350,7 +394,7 @@ export default function App() {
                 className="inline-flex items-center gap-2 rounded-md bg-[#d99b43] px-6 py-3 text-sm font-semibold text-[#0b0d11] hover:bg-[#e5ae5a] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
-                Play Documentary
+                {t.playDocumentary}
               </button>
               <button
                 type="button"
@@ -358,7 +402,7 @@ export default function App() {
                 className="inline-flex items-center gap-2 rounded-md bg-[#0b0d12]/84 px-5 py-3 text-sm font-medium text-[#f4efe6] border border-[#d99b43]/55 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Film className="w-4 h-4 text-[#e2a84b]" />
-                Export Video
+                {t.exportVideo}
               </button>
               <button
                 type="button"
@@ -369,9 +413,12 @@ export default function App() {
                 className="inline-flex items-center gap-2 rounded-md bg-[#0b0d12]/80 px-5 py-3 text-sm font-medium text-[#f4efe6] border border-white/20 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <ImageIcon className="w-4 h-4" />
-                Reference Plates
+                {t.referencePlates}
               </button>
             </div>
+            <p className="mt-6 text-[11px] tracking-[0.08em] text-[#cfc6b6]/75">
+              {t.copyrightNotice}
+            </p>
           </div>
         </div>
       )}
@@ -379,14 +426,14 @@ export default function App() {
       {/* Subtle free-camera hint */}
       {hasStarted && freeCamera && (
         <div className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-20 rounded-md bg-[#090b0f]/82 px-3 py-1.5 text-xs text-[#e2d8c7] border border-white/15 whitespace-nowrap">
-          Drag to orbit · Scroll to zoom · Switch back to cinema camera anytime
+          {t.freeCameraHint}
         </div>
       )}
 
       {/* Export snapshot toast */}
       {exportNotice && (
         <div className="pointer-events-none absolute top-16 right-6 z-30 rounded-md bg-[#0b0d12]/92 px-3.5 py-2 text-xs text-[#f4efe6] border border-[#d99b43]/50 whitespace-nowrap">
-          4K frame saved as PNG
+          {t.snapshotSaved}
         </div>
       )}
 
@@ -418,17 +465,17 @@ export default function App() {
             type="button"
             onClick={() => setControlsVisible((v) => !v)}
             className="mb-1.5 inline-flex items-center gap-1 rounded-t-md bg-[#0b0d12]/86 px-3 py-1 text-[11px] font-medium text-[#d8cfc0] border border-b-0 border-white/12 hover:text-[#f8f3ea] transition-colors whitespace-nowrap"
-            aria-label={controlsVisible ? 'Hide controls' : 'Show controls'}
+            aria-label={controlsVisible ? t.hideControls : t.showControls}
           >
             {controlsVisible ? (
               <>
                 <ChevronDown className="w-3.5 h-3.5" />
-                Hide Controls
+                {t.hideControls}
               </>
             ) : (
               <>
                 <ChevronUp className="w-3.5 h-3.5" />
-                Show Controls
+                {t.showControls}
               </>
             )}
           </button>
@@ -439,6 +486,7 @@ export default function App() {
               <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
                 {DOCUMENTARY_CHAPTERS.map((ch) => {
                   const active = ch.id === activeChapter.id;
+                  const chText = getLocalizedChapterText(ch.id, language);
                   return (
                     <button
                       key={ch.id}
@@ -450,7 +498,7 @@ export default function App() {
                           : 'text-[#d4cab9] hover:bg-white/10 hover:text-[#f8f3ea]'
                       }`}
                     >
-                      {ch.id}. {ch.shortTitle}
+                      {ch.id}. {chText.shortTitle}
                     </button>
                   );
                 })}
@@ -500,7 +548,8 @@ export default function App() {
                     className="pointer-events-none absolute -top-7 -translate-x-1/2 rounded bg-[#090b0f]/95 px-2 py-0.5 text-[10px] font-mono-tabular text-[#f4efe6] border border-white/15 whitespace-nowrap"
                     style={{ left: `${hoverPct}%` }}
                   >
-                    {formatTimecode(hoverTime)} · {getChapterAtTime(hoverTime).shortTitle}
+                    {formatTimecode(hoverTime)} ·{' '}
+                    {getLocalizedChapterText(getChapterAtTime(hoverTime).id, language).shortTitle}
                   </div>
                 )}
               </div>
@@ -512,7 +561,7 @@ export default function App() {
                     type="button"
                     onClick={() => handleStepChapter(-1)}
                     className="flex h-8 w-8 items-center justify-center rounded-md text-[#e6dfd2] hover:bg-white/10 transition-colors"
-                    aria-label="Previous chapter"
+                    aria-label={t.prevChapter}
                   >
                     <SkipBack className="w-4 h-4" />
                   </button>
@@ -520,7 +569,7 @@ export default function App() {
                     type="button"
                     onClick={handleTogglePlay}
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d99b43] text-[#090b0f] hover:bg-[#e5ad59] transition-colors cursor-pointer"
-                    aria-label={isPlaying ? 'Pause documentary' : 'Play documentary'}
+                    aria-label={isPlaying ? t.pauseAria : t.playAria}
                   >
                     {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
                   </button>
@@ -528,7 +577,7 @@ export default function App() {
                     type="button"
                     onClick={() => handleStepChapter(1)}
                     className="flex h-8 w-8 items-center justify-center rounded-md text-[#e6dfd2] hover:bg-white/10 transition-colors"
-                    aria-label="Next chapter"
+                    aria-label={t.nextChapter}
                   >
                     <SkipForward className="w-4 h-4" />
                   </button>
@@ -546,7 +595,7 @@ export default function App() {
                       type="button"
                       onClick={handleToggleMute}
                       className="flex h-8 w-8 items-center justify-center rounded-md text-[#e6dfd2] hover:bg-white/10 transition-colors"
-                      aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+                      aria-label={muted ? t.unmuteAria : t.muteAria}
                     >
                       {muted || volume === 0 ? (
                         <VolumeX className="w-4 h-4 text-[#a89f91]" />
@@ -562,7 +611,7 @@ export default function App() {
                       value={muted ? 0 : volume}
                       onChange={(e) => handleVolumeChange(Number(e.target.value))}
                       className="doc-slider hidden sm:block w-16"
-                      aria-label="Soundtrack volume"
+                      aria-label="Volume"
                     />
                   </div>
 
@@ -575,10 +624,10 @@ export default function App() {
                         ? 'bg-white/12 text-[#f8f3ea] border-white/25'
                         : 'text-[#b5ac9e] border-white/10 hover:bg-white/10'
                     }`}
-                    aria-label="Toggle captions"
+                    aria-label={t.captionsButton}
                   >
                     <Subtitles className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Captions</span>
+                    <span className="hidden sm:inline">{t.captionsButton}</span>
                   </button>
 
                   {/* Export Video Animation */}
@@ -586,10 +635,10 @@ export default function App() {
                     type="button"
                     onClick={handleOpenVideoExport}
                     className="inline-flex items-center gap-1.5 rounded-md bg-[#d99b43]/18 px-2.5 py-1.5 text-xs font-medium text-[#f6e3bf] border border-[#d99b43]/45 hover:bg-[#d99b43]/30 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    title="Render and download video animation (MP4/WebM)"
+                    title={t.exportModalTitle}
                   >
                     <Film className="w-3.5 h-3.5 text-[#e2a84b]" />
-                    <span className="hidden sm:inline">Video</span>
+                    <span className="hidden sm:inline">{t.videoButton}</span>
                   </button>
 
                   {/* 4K UHD Snapshot Export */}
@@ -597,10 +646,10 @@ export default function App() {
                     type="button"
                     onClick={handleExport4K}
                     className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1.5 text-xs font-medium text-[#f4efe6] border border-white/15 hover:bg-white/20 transition-colors whitespace-nowrap shrink-0"
-                    title="Export current frame as 4K UHD PNG (3840 × 2160)"
+                    title="3840 × 2160 PNG"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">4K Still</span>
+                    <span className="hidden sm:inline">{t.still4kButton}</span>
                   </button>
                 </div>
               </div>
@@ -609,10 +658,18 @@ export default function App() {
         </div>
       )}
 
+      {/* Subtle corner copyright credit during playback */}
+      {hasStarted && (
+        <div className="pointer-events-none fixed bottom-2 right-4 z-20 hidden lg:block text-[10px] tracking-[0.08em] text-[#d8cfc0]/55 whitespace-nowrap">
+          © 2026 ECHPRO
+        </div>
+      )}
+
       {/* Photorealistic 16:9 Documentary Reference Plates Modal */}
       <PlatesGallery
         open={platesOpen}
         initialIndex={platesInitialIdx}
+        language={language}
         onClose={() => setPlatesOpen(false)}
         onJumpToChapter={handleJumpChapter}
       />
@@ -620,6 +677,8 @@ export default function App() {
       {/* Video Animation Exporter & Preview Player Modal */}
       <VideoExportModal
         open={videoModalOpen}
+        language={language}
+        onLanguageChange={setLanguage}
         audioEngine={audioRef.current}
         onClose={() => setVideoModalOpen(false)}
       />

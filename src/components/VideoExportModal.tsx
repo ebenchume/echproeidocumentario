@@ -3,18 +3,27 @@ import { Download, Film, Square, X } from 'lucide-react';
 import type { DocumentaryAudioEngine } from '../audio/audioEngine';
 import { formatTimecode } from '../data/documentaryData';
 import {
+  LANGUAGE_OPTIONS,
+  UI_STRINGS,
+  type LanguageCode,
+} from '../data/i18n';
+import {
   startDocumentaryVideoExport,
   type VideoExportHandle,
 } from '../video/videoExporter';
 
 interface VideoExportModalProps {
   open: boolean;
+  language: LanguageCode;
+  onLanguageChange: (lang: LanguageCode) => void;
   audioEngine: DocumentaryAudioEngine | null;
   onClose: () => void;
 }
 
 export function VideoExportModal({
   open,
+  language,
+  onLanguageChange,
   audioEngine,
   onClose,
 }: VideoExportModalProps) {
@@ -30,6 +39,7 @@ export function VideoExportModal({
   const [errorMsg, setErrorMsg] = useState('');
   const handleRef = useRef<VideoExportHandle | null>(null);
   const urlRef = useRef<string | null>(null);
+  const t = UI_STRINGS[language];
 
   useEffect(() => {
     urlRef.current = videoUrl;
@@ -69,6 +79,7 @@ export function VideoExportModal({
     const handle = startDocumentaryVideoExport({
       mode,
       resolution,
+      language,
       audioEngine,
       onProgress: (p, el, tot, title) => {
         setProgress(p);
@@ -85,10 +96,9 @@ export function VideoExportModal({
         setVideoUrl(res.url);
         setVideoExt(res.extension);
         setStatus('done');
-        // Automatically trigger browser download
         const a = document.createElement('a');
         a.href = res.url;
-        a.download = `maxixe-documentary-${mode}-${resolution}.${res.extension}`;
+        a.download = `maxixe-documentario-${language}-${mode}-${resolution}.${res.extension}`;
         a.click();
       })
       .catch((err: unknown) => {
@@ -114,24 +124,22 @@ export function VideoExportModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#07090d]/92 px-4 py-6 text-[#f4efe6]"
       role="dialog"
       aria-modal="true"
-      aria-label="Export Video Animation"
+      aria-label={t.exportModalTitle}
     >
       <div className="w-full max-w-xl rounded-lg border border-white/14 bg-[#0d1016] p-6 shadow-2xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#f8f3ea]">
-              Export Video Animation
+              {t.exportModalTitle}
             </h2>
-            <p className="mt-1 text-xs text-[#b8afa1]">
-              Renders a playable video with animated camera moves, volumetric light rays, subtitles, and soundtrack.
-            </p>
+            <p className="mt-1 text-xs text-[#b8afa1]">{t.exportModalSubtitle}</p>
           </div>
           <button
             type="button"
             onClick={handleClose}
             className="flex h-8 w-8 items-center justify-center rounded-md text-[#c8bfb0] hover:bg-white/10 transition-colors shrink-0"
-            aria-label="Close video exporter"
+            aria-label={t.closeButton}
           >
             <X className="w-4 h-4" />
           </button>
@@ -139,64 +147,90 @@ export function VideoExportModal({
 
         {/* Settings */}
         {status !== 'recording' && (
-          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="mt-5 space-y-4">
+            {/* Video language selector */}
             <div>
-              <p className="text-xs font-medium text-[#d8cfc0] mb-2">Duration</p>
-              <div className="flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setMode('reel')}
-                  className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
-                    mode === 'reel'
-                      ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
-                      : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
-                  }`}
-                >
-                  <span className="font-medium">Highlight Reel</span>
-                  <span className="font-mono-tabular text-[#d99b43]">00:28</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('full')}
-                  className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
-                    mode === 'full'
-                      ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
-                      : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
-                  }`}
-                >
-                  <span className="font-medium">Full Documentary</span>
-                  <span className="font-mono-tabular text-[#d99b43]">03:00</span>
-                </button>
+              <p className="text-xs font-medium text-[#d8cfc0] mb-2">{t.videoLanguageLabel}</p>
+              <div className="grid grid-cols-3 gap-2">
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => onLanguageChange(opt.code)}
+                    className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      language === opt.code
+                        ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                        : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
               </div>
+              {language === 'gto' && t.gitongaNote && (
+                <p className="mt-1.5 text-[11px] italic text-[#d8b882]">{t.gitongaNote}</p>
+              )}
             </div>
 
-            <div>
-              <p className="text-xs font-medium text-[#d8cfc0] mb-2">Resolution (16:9 · 30 fps)</p>
-              <div className="flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setResolution('1080p')}
-                  className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
-                    resolution === '1080p'
-                      ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
-                      : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
-                  }`}
-                >
-                  <span className="font-medium">Full HD</span>
-                  <span className="font-mono-tabular text-[#c8bfb0]">1920 × 1080</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setResolution('720p')}
-                  className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
-                    resolution === '720p'
-                      ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
-                      : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
-                  }`}
-                >
-                  <span className="font-medium">HD</span>
-                  <span className="font-mono-tabular text-[#c8bfb0]">1280 × 720</span>
-                </button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <p className="text-xs font-medium text-[#d8cfc0] mb-2">{t.durationLabel}</p>
+                <div className="flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMode('reel')}
+                    className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      mode === 'reel'
+                        ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                        : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                    }`}
+                  >
+                    <span className="font-medium">{t.highlightReelLabel}</span>
+                    <span className="font-mono-tabular text-[#d99b43]">00:28</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode('full')}
+                    className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      mode === 'full'
+                        ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                        : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                    }`}
+                  >
+                    <span className="font-medium">{t.fullDocumentaryLabel}</span>
+                    <span className="font-mono-tabular text-[#d99b43]">03:00</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-medium text-[#d8cfc0] mb-2">{t.resolutionLabel}</p>
+                <div className="flex flex-col gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setResolution('1080p')}
+                    className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      resolution === '1080p'
+                        ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                        : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                    }`}
+                  >
+                    <span className="font-medium">Full HD</span>
+                    <span className="font-mono-tabular text-[#c8bfb0]">1920 × 1080</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setResolution('720p')}
+                    className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      resolution === '720p'
+                        ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                        : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                    }`}
+                  >
+                    <span className="font-medium">HD</span>
+                    <span className="font-mono-tabular text-[#c8bfb0]">1280 × 720</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -207,7 +241,7 @@ export function VideoExportModal({
           <div className="mt-6">
             <div className="flex items-center justify-between text-xs mb-2">
               <span className="text-[#e2a84b] font-medium truncate">
-                Recording: {chapterTitle || 'Opening'}
+                {t.recordingLabel}: {chapterTitle || t.heroTitle}
               </span>
               <span className="font-mono-tabular text-[#f4efe6] shrink-0 ml-3">
                 {formatTimecode(elapsedSec)} / {formatTimecode(totalSec)}
@@ -219,9 +253,7 @@ export function VideoExportModal({
                 style={{ width: `${Math.round(progress * 100)}%` }}
               />
             </div>
-            <p className="mt-2.5 text-xs text-[#a89f91]">
-              Keep this tab active while the video renders in real time with the orchestral soundtrack.
-            </p>
+            <p className="mt-2.5 text-xs text-[#a89f91]">{t.recordingHint}</p>
           </div>
         )}
 
@@ -239,15 +271,15 @@ export function VideoExportModal({
             </div>
             <div className="mt-3 flex items-center justify-between gap-3">
               <span className="text-xs text-[#b8afa1]">
-                Video ready ({videoExt.toUpperCase()})
+                {t.videoReadyLabel} ({videoExt.toUpperCase()})
               </span>
               <a
                 href={videoUrl}
-                download={`maxixe-documentary-${mode}-${resolution}.${videoExt}`}
+                download={`maxixe-documentario-${language}-${mode}-${resolution}.${videoExt}`}
                 className="inline-flex items-center gap-1.5 rounded-md bg-[#d99b43] px-4 py-2 text-xs font-semibold text-[#0b0d11] hover:bg-[#e5ad59] transition-colors whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
-                Download Video
+                {t.downloadVideoLabel}
               </a>
             </div>
           </div>
@@ -260,35 +292,38 @@ export function VideoExportModal({
         )}
 
         {/* Footer Actions */}
-        <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-white/10 pt-4">
-          {status === 'recording' ? (
-            <button
-              type="button"
-              onClick={handleStop}
-              className="inline-flex items-center gap-1.5 rounded-md bg-white/12 px-4 py-2 text-xs font-medium text-[#f8f3ea] border border-white/20 hover:bg-white/20 transition-colors"
-            >
-              <Square className="w-3.5 h-3.5 fill-current" />
-              Stop & Save
-            </button>
-          ) : (
-            <>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+          <span className="text-[11px] text-[#a89f91]">{t.copyrightNotice}</span>
+          <div className="flex items-center gap-2.5 ml-auto">
+            {status === 'recording' ? (
               <button
                 type="button"
-                onClick={handleClose}
-                className="rounded-md px-4 py-2 text-xs font-medium text-[#c8bfb0] hover:bg-white/10 transition-colors"
+                onClick={handleStop}
+                className="inline-flex items-center gap-1.5 rounded-md bg-white/12 px-4 py-2 text-xs font-medium text-[#f8f3ea] border border-white/20 hover:bg-white/20 transition-colors"
               >
-                Close
+                <Square className="w-3.5 h-3.5 fill-current" />
+                {t.stopAndSaveLabel}
               </button>
-              <button
-                type="button"
-                onClick={handleStart}
-                className="inline-flex items-center gap-2 rounded-md bg-[#d99b43] px-5 py-2 text-xs font-semibold text-[#0b0d11] hover:bg-[#e5ad59] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Film className="w-3.5 h-3.5" />
-                {status === 'done' ? 'Render Again' : 'Generate Video'}
-              </button>
-            </>
-          )}
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="rounded-md px-4 py-2 text-xs font-medium text-[#c8bfb0] hover:bg-white/10 transition-colors"
+                >
+                  {t.closeButton}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStart}
+                  className="inline-flex items-center gap-2 rounded-md bg-[#d99b43] px-5 py-2 text-xs font-semibold text-[#0b0d11] hover:bg-[#e5ad59] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Film className="w-3.5 h-3.5" />
+                  {status === 'done' ? t.renderAgainLabel : t.generateVideoLabel}
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
