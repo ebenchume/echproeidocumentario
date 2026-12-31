@@ -38,12 +38,12 @@ export function VideoExportModal({
   onVoiceChange,
   onClose,
 }: VideoExportModalProps) {
-  const [mode, setMode] = useState<'reel' | 'full'>('reel');
-  const [resolution, setResolution] = useState<'1080p' | '720p'>('1080p');
+  const [mode, setMode] = useState<'reel' | 'short' | 'full'>('full');
+  const [resolution, setResolution] = useState<'1080p' | '720p'>('720p');
   const [status, setStatus] = useState<'idle' | 'recording' | 'done' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
   const [elapsedSec, setElapsedSec] = useState(0);
-  const [totalSec, setTotalSec] = useState(28);
+  const [totalSec, setTotalSec] = useState(600);
   const [chapterTitle, setChapterTitle] = useState('');
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoExt, setVideoExt] = useState('webm');
@@ -85,7 +85,7 @@ export function VideoExportModal({
     setStatus('recording');
     setProgress(0);
     setElapsedSec(0);
-    setTotalSec(mode === 'reel' ? 28 : 180);
+    setTotalSec(mode === 'reel' ? 60 : mode === 'short' ? 180 : 600);
 
     const handle = startDocumentaryVideoExport({
       mode,
@@ -238,18 +238,6 @@ export function VideoExportModal({
                 <div className="flex flex-col gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setMode('reel')}
-                    className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
-                      mode === 'reel'
-                        ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
-                        : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
-                    }`}
-                  >
-                    <span className="font-medium">{t.highlightReelLabel}</span>
-                    <span className="font-mono-tabular text-[#d99b43]">00:28</span>
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setMode('full')}
                     className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                       mode === 'full'
@@ -258,7 +246,31 @@ export function VideoExportModal({
                     }`}
                   >
                     <span className="font-medium">{t.fullDocumentaryLabel}</span>
+                    <span className="font-mono-tabular text-[#d99b43]">10:00</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode('short')}
+                    className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      mode === 'short'
+                        ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                        : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                    }`}
+                  >
+                    <span className="font-medium">{t.shortFilmLabel}</span>
                     <span className="font-mono-tabular text-[#d99b43]">03:00</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode('reel')}
+                    className={`flex items-center justify-between rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      mode === 'reel'
+                        ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                        : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                    }`}
+                  >
+                    <span className="font-medium">{t.highlightReelLabel}</span>
+                    <span className="font-mono-tabular text-[#d99b43]">01:00</span>
                   </button>
                 </div>
               </div>

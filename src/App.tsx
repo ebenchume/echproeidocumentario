@@ -43,7 +43,7 @@ export default function App() {
   const [language, setLanguage] = useState<LanguageCode>('pt');
   const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(148);
+  const [currentTime, setCurrentTime] = useState(500);
   const [freeCamera, setFreeCamera] = useState(false);
   const [letterbox16x9, setLetterbox16x9] = useState(false);
   const [showCaptions, setShowCaptions] = useState(true);
@@ -447,9 +447,9 @@ export default function App() {
               {t.heroSubtitle}
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[#cfc6b6] font-mono-tabular">
-              <span>03:00</span>
+              <span>10:00</span>
               <span className="text-white/30" aria-hidden="true">·</span>
-              <span>7 {t.chaptersWord}</span>
+              <span>12 {t.chaptersWord}</span>
               <span className="text-white/30" aria-hidden="true">·</span>
               <span>16:9</span>
               <span className="text-white/30" aria-hidden="true">·</span>

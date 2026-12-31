@@ -56,6 +56,18 @@ export const CHAPTER_MOTION: Record<number, KenBurnsSpec> = {
     hasBirds: false,
   },
   4: {
+    plate: '/src/assets/images/ch4_bitonga_timbila_1798702484218.jpg',
+    fromScale: 1.04,
+    toScale: 1.15,
+    fromX: -2.2,
+    toX: 2.0,
+    fromY: 0.8,
+    toY: -1.0,
+    tint: 'rgba(255, 196, 118, 0.14)',
+    rayColor: 'rgba(255, 224, 158, 0.09)',
+    hasBirds: true,
+  },
+  5: {
     plate: '/src/assets/images/ch4_dhow_bay_1798628332184.jpg',
     fromScale: 1.04,
     toScale: 1.14,
@@ -67,7 +79,7 @@ export const CHAPTER_MOTION: Record<number, KenBurnsSpec> = {
     rayColor: 'rgba(255, 224, 162, 0.09)',
     hasBirds: true,
   },
-  5: {
+  6: {
     plate: '/src/assets/images/ch5_colonial_inhambane_1798628332819.jpg',
     fromScale: 1.14,
     toScale: 1.04,
@@ -79,29 +91,77 @@ export const CHAPTER_MOTION: Record<number, KenBurnsSpec> = {
     rayColor: 'rgba(255, 212, 152, 0.075)',
     hasBirds: true,
   },
-  6: {
-    plate: '/src/assets/images/ch5_colonial_inhambane_1798628332819.jpg',
+  7: {
+    plate: '/src/assets/images/ch7_maxixe_velha_1798702521402.jpg',
+    fromScale: 1.04,
+    toScale: 1.16,
+    fromX: -2.5,
+    toX: 2.2,
+    fromY: 1.2,
+    toY: -1.4,
+    tint: 'rgba(255, 198, 138, 0.14)',
+    rayColor: 'rgba(255, 226, 174, 0.085)',
+    hasBirds: true,
+  },
+  8: {
+    plate: '/src/assets/images/ch8_first_traders_crossing_1798702486035.jpg',
+    fromScale: 1.15,
+    toScale: 1.04,
+    fromX: 2.4,
+    toX: -2.2,
+    fromY: -0.8,
+    toY: 1.0,
+    tint: 'rgba(255, 202, 126, 0.12)',
+    rayColor: 'rgba(255, 224, 162, 0.08)',
+    hasBirds: true,
+  },
+  9: {
+    plate: '/src/assets/images/ch9_independence_1975_1798702486311.jpg',
+    fromScale: 1.04,
+    toScale: 1.15,
+    fromX: -1.6,
+    toX: 1.8,
+    fromY: 1.0,
+    toY: -0.8,
+    tint: 'rgba(255, 184, 102, 0.15)',
+    rayColor: 'rgba(255, 218, 146, 0.095)',
+    hasBirds: true,
+  },
+  10: {
+    plate: '/src/assets/images/ch8_first_traders_crossing_1798702486035.jpg',
     secondaryPlate: '/src/assets/images/ch7_modern_maxixe_1798628332754.jpg',
-    fromScale: 1.06,
-    toScale: 1.18,
+    fromScale: 1.05,
+    toScale: 1.16,
     fromX: -1.8,
     toX: 1.8,
     fromY: 0.8,
-    toY: -1.2,
-    tint: 'rgba(255, 175, 92, 0.18)',
-    rayColor: 'rgba(255, 208, 132, 0.11)',
+    toY: -1.1,
+    tint: 'rgba(255, 178, 96, 0.17)',
+    rayColor: 'rgba(255, 212, 136, 0.1)',
     hasBirds: true,
   },
-  7: {
+  11: {
     plate: '/src/assets/images/ch7_modern_maxixe_1798628332754.jpg',
-    fromScale: 1.02,
+    fromScale: 1.03,
     toScale: 1.16,
     fromX: 2.6,
-    toX: -2.6,
-    fromY: 1.2,
-    toY: -1.4,
-    tint: 'rgba(255, 165, 86, 0.15)',
-    rayColor: 'rgba(255, 205, 128, 0.095)',
+    toX: -2.4,
+    fromY: 1.1,
+    toY: -1.3,
+    tint: 'rgba(255, 168, 88, 0.15)',
+    rayColor: 'rgba(255, 206, 130, 0.095)',
+    hasBirds: true,
+  },
+  12: {
+    plate: '/src/assets/images/ch12_maxixe_future_1798702486204.jpg',
+    fromScale: 1.02,
+    toScale: 1.15,
+    fromX: -2.2,
+    toX: 2.4,
+    fromY: 0.9,
+    toY: -1.2,
+    tint: 'rgba(255, 176, 94, 0.16)',
+    rayColor: 'rgba(255, 216, 142, 0.11)',
     hasBirds: true,
   },
 };
@@ -281,7 +341,7 @@ export function createCinematicFallbackStage(
   resize();
   window.addEventListener('resize', resize);
 
-  let docTime = 148;
+  let docTime = 500;
   let isPlaying = false;
   let visualElapsed = 0;
   let lastWall = performance.now();
@@ -314,7 +374,7 @@ export function createCinematicFallbackStage(
     const dur = Math.max(0.01, chapter.endTime - chapter.startTime);
     const localSec = Math.max(0, Math.min(dur, seconds - chapter.startTime));
     const tNorm = localSec / dur;
-    const motion = CHAPTER_MOTION[chapter.id] || CHAPTER_MOTION[7];
+    const motion = CHAPTER_MOTION[chapter.id] || CHAPTER_MOTION[11];
 
     const eased = easeInOut(tNorm);
     const scale = motion.fromScale + (motion.toScale - motion.fromScale) * eased;
@@ -347,7 +407,7 @@ export function createCinematicFallbackStage(
     const blendWin = 2.8;
     if (chIdx < DOCUMENTARY_CHAPTERS.length - 1 && localSec > dur - blendWin) {
       const nextChapter = DOCUMENTARY_CHAPTERS[chIdx + 1];
-      const nextMotion = CHAPTER_MOTION[nextChapter.id] || CHAPTER_MOTION[7];
+      const nextMotion = CHAPTER_MOTION[nextChapter.id] || CHAPTER_MOTION[11];
       const nextImg = imageCache.get(nextMotion.plate);
       const bt = easeInOut((localSec - (dur - blendWin)) / blendWin);
       if (nextImg) {

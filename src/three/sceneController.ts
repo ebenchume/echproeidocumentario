@@ -775,7 +775,7 @@ export function createDocumentaryScene(
   }
 
   // Mutable timeline state
-  let docTime = 148; // Open on breathtaking modern Maxixe sunrise/sunset vista under title card!
+  let docTime = 500; // Open on breathtaking modern Maxixe Marginal vista under title card!
   let isPlaying = false;
   let isFreeCam = false;
   let visualElapsed = 0;
@@ -838,17 +838,17 @@ export function createDocumentaryScene(
   };
 
   const updateEraVisibility = (seconds: number) => {
-    // Historical groups remain visible in their respective eras; modern Maxixe rises smoothly in Ch.6 (126-144s)!
-    ch1Group.visible = seconds < 36;
-    ch2Group.visible = seconds >= 18 && seconds < 60;
-    ch3Group.visible = seconds >= 40 && seconds < 128;
-    ch4Group.visible = seconds < 146; // Dhows gracefully sail through the historic eras
-    ch5Group.visible = seconds >= 66; // Historic Inhambane stays visible across the bay forever in modern shots!
+    // Historical groups span the 600s (12-chapter) timeline; modern Maxixe rises smoothly in Ch.10 (444-496s)!
+    ch1Group.visible = seconds < 60;
+    ch2Group.visible = seconds >= 40 && seconds < 120;
+    ch3Group.visible = seconds >= 84 && seconds < 444;
+    ch4Group.visible = seconds < 498; // Dhows gracefully sail through historic eras & crossing
+    ch5Group.visible = seconds >= 180; // Historic Inhambane stays visible across the bay forever in modern shots!
 
-    const showModern = seconds >= 125;
+    const showModern = seconds >= 442;
     modernGroup.visible = showModern;
     if (showModern) {
-      const morphT = Math.min(1, Math.max(0, (seconds - 126) / 14));
+      const morphT = Math.min(1, Math.max(0, (seconds - 444) / 38));
       for (let i = 0; i < risingModernItems.length; i++) {
         const item = risingModernItems[i];
         const local = Math.min(1, Math.max(0, (morphT - item.delay * 0.65) / 0.52));

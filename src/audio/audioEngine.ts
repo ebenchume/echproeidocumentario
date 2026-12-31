@@ -27,10 +27,15 @@ const CHAPTER_CHORDS: Record<number, number[]> = {
   1: [73.42, 110.0, 146.83, 220.0], // open ancient D fifths
   2: [73.42, 110.0, 164.81, 246.94], // coastal open sus2
   3: [98.0, 146.83, 185.0, 293.66], // warm G major/D grounded
-  4: [110.0, 164.81, 220.0, 329.63], // soaring A5 trade winds
-  5: [123.47, 185.0, 220.0, 293.66], // reflective B minor 7
-  6: [98.0, 146.83, 220.0, 369.99], // rising transformative swell
-  7: [146.83, 185.0, 220.0, 293.66], // triumphant warm D major golden finale
+  4: [146.83, 185.0, 220.0, 293.66], // bright Bitonga & timbila D major
+  5: [110.0, 164.81, 220.0, 329.63], // soaring A5 trade winds
+  6: [123.47, 185.0, 220.0, 293.66], // reflective B minor 7
+  7: [98.0, 146.83, 196.0, 293.66], // misty dawn Maxixe Velha G
+  8: [110.0, 146.83, 220.0, 329.63], // lively crossing A sus4
+  9: [146.83, 185.0, 220.0, 369.99], // uplifting 1975 independence D maj7
+  10: [98.0, 146.83, 220.0, 369.99], // rising transformative EN1 swell
+  11: [146.83, 185.0, 220.0, 293.66], // warm golden Marginal D major
+  12: [146.83, 220.0, 293.66, 369.99], // radiant soaring future finale
 };
 
 export class DocumentaryAudioEngine {
@@ -218,15 +223,15 @@ export class DocumentaryAudioEngine {
       const idx = this.stepCount % motif.length;
       const ch = this.currentChapter;
 
-      // Sparse ancient resonance in Ch.1-2, fuller Mozambican timbila groove in Ch.3-7
+      // Sparse ancient resonance in Ch.1-2, fuller Mozambican timbila groove in Ch.3-12
       if (ch <= 2) {
         if (idx % 4 === 0) {
           this.playTimbilaNote(PENTATONIC_D[motif[idx] % 6], 0.075);
         }
       } else {
-        if (idx % 2 === 0 || (ch >= 6 && idx % 3 === 0)) {
-          const noteIdx = (motif[idx] + (ch === 7 ? 2 : 0)) % PENTATONIC_D.length;
-          this.playTimbilaNote(PENTATONIC_D[noteIdx], ch >= 6 ? 0.11 : 0.09);
+        if (idx % 2 === 0 || ((ch === 4 || ch >= 9) && idx % 3 === 0)) {
+          const noteIdx = (motif[idx] + (ch >= 11 ? 2 : 0)) % PENTATONIC_D.length;
+          this.playTimbilaNote(PENTATONIC_D[noteIdx], ch >= 9 || ch === 4 ? 0.11 : 0.09);
         }
         // Subtle earthy hand-drum rhythm from Bantu era onward
         if (idx % 4 === 0) {
@@ -344,7 +349,8 @@ export class DocumentaryAudioEngine {
     this.padOscs.forEach((osc, i) => {
       osc.frequency.setTargetAtTime(freqs[i % freqs.length], t, 1.15);
     });
-    const brightness = chapterId === 7 ? 980 : chapterId === 6 ? 880 : chapterId === 4 ? 760 : 580;
+    const brightness =
+      chapterId >= 11 ? 1020 : chapterId >= 9 ? 900 : chapterId === 4 || chapterId === 5 ? 780 : 600;
     this.padFilter.frequency.setTargetAtTime(brightness, t, 1.2);
   }
 

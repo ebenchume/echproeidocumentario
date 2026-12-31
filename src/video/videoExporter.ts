@@ -17,7 +17,7 @@ import {
 } from './../three/fallbackStage';
 
 export interface VideoExportOptions {
-  mode: 'reel' | 'full';
+  mode: 'reel' | 'short' | 'full';
   resolution: '1080p' | '720p';
   language: LanguageCode;
   audioEngine: DocumentaryAudioEngine | null;
@@ -89,7 +89,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExportHandle {
   const width = opts.resolution === '1080p' ? 1920 : 1280;
   const height = opts.resolution === '1080p' ? 1080 : 720;
-  const targetDuration = opts.mode === 'reel' ? 28 : TOTAL_DURATION_SECONDS;
+  const targetDuration =
+    opts.mode === 'reel' ? 60 : opts.mode === 'short' ? 180 : TOTAL_DURATION_SECONDS;
   const fps = 30;
   const t = UI_STRINGS[opts.language];
 
@@ -142,7 +143,15 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
     const combinedStream = new MediaStream(combinedTracks);
 
     const { mimeType, extension } = pickSupportedMimeType();
-    const bitrate = opts.resolution === '1080p' ? 7_500_000 : 4_200_000;
+    // Balanced bitrate for crisp clarity and efficient compression on full 10-minute exports
+    const bitrate =
+      opts.mode === 'full'
+        ? opts.resolution === '1080p'
+          ? 4_500_000
+          : 2_400_000
+        : opts.resolution === '1080p'
+          ? 6_500_000
+          : 3_600_000;
 
     recorder = new MediaRecorder(combinedStream, {
       mimeType,
@@ -181,7 +190,7 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
       let docTime: number;
       let chIdx: number;
       let localNorm: number;
-      if (opts.mode === 'reel') {
+      if (opts.mode !== 'full') {
         const segDur = targetDuration / DOCUMENTARY_CHAPTERS.length;
         chIdx = Math.min(
           DOCUMENTARY_CHAPTERS.length - 1,
@@ -213,7 +222,7 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
       ctx.fillStyle = '#090b0f';
       ctx.fillRect(0, 0, width, height);
 
-      const motion = CHAPTER_MOTION[chapter.id] || CHAPTER_MOTION[7];
+      const motion = CHAPTER_MOTION[chapter.id] || CHAPTER_MOTION[11];
       const eased = easeInOut(localNorm);
       const scale = motion.fromScale + (motion.toScale - motion.fromScale) * eased;
       const panX = motion.fromX + (motion.toX - motion.fromX) * eased;
@@ -240,9 +249,9 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
         }
       }
 
-      const fadeStart = opts.mode === 'reel' ? 0.78 : 0.88;
+      const fadeStart = opts.mode === 'reel' ? 0.78 : opts.mode === 'short' ? 0.85 : 0.92;
       if (chIdx < DOCUMENTARY_CHAPTERS.length - 1 && localNorm > fadeStart) {
-        const nextMotion = CHAPTER_MOTION[DOCUMENTARY_CHAPTERS[chIdx + 1].id] || CHAPTER_MOTION[7];
+        const nextMotion = CHAPTER_MOTION[DOCUMENTARY_CHAPTERS[chIdx + 1].id] || CHAPTER_MOTION[11];
         const nextImg = imageMap.get(nextMotion.plate);
         const bt = easeInOut((localNorm - fadeStart) / (1 - fadeStart));
         if (nextImg) {
@@ -269,7 +278,7 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
         motion.hasBirds,
       );
 
-      const titleEnd = opts.mode === 'reel' ? 3.2 : 5.5;
+      const titleEnd = opts.mode === 'reel' ? 3.5 : opts.mode === 'short' ? 4.5 : 6.0;
       if (clampedSec < titleEnd) {
         const titleAlpha =
           clampedSec < 0.7
@@ -340,10 +349,12 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
         const cueIdx =
           opts.mode === 'reel'
             ? 0
-            : chapter.narration.findIndex((c) => {
-                const off = docTime - chapter.startTime;
-                return off >= c.startOffset && off <= c.endOffset;
-              });
+            : opts.mode === 'short'
+              ? Math.min(loc.narration.length - 1, Math.floor(localNorm * loc.narration.length))
+              : chapter.narration.findIndex((c) => {
+                  const off = docTime - chapter.startTime;
+                  return off >= c.startOffset && off <= c.endOffset;
+                });
         const cueText = cueIdx >= 0 ? loc.narration[cueIdx]?.text : undefined;
         if (cueText) {
           // Trigger synchronized narrator voice inside exported audio track

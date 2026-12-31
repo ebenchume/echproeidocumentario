@@ -65,6 +65,7 @@ export interface UIStrings {
   exportModalSubtitle: string;
   durationLabel: string;
   highlightReelLabel: string;
+  shortFilmLabel: string;
   fullDocumentaryLabel: string;
   resolutionLabel: string;
   videoLanguageLabel: string;
@@ -94,7 +95,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     heroTitle: 'Maxixe',
     heroSubtitle: 'Das Origens da Humanidade à Cidade do Futuro',
     chaptersWord: 'Capítulos',
-    exportLabel: 'Exportação 3840 × 2160',
+    exportLabel: 'Filme Completo · 10:00',
     playDocumentary: 'Assistir Documentário',
     exportVideo: 'Exportar Vídeo',
     referencePlates: 'Pranchas de Referência',
@@ -119,19 +120,20 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     contextLostBody: 'O modo 3D foi pausado pelo navegador. Ainda pode explorar as pranchas visuais do documentário.',
     openPlatesButton: 'Abrir Pranchas',
     platesGalleryTitle: 'Pranchas de Referência',
-    platesGallerySubtitle: 'Quadros fotorrealistas que acompanham os capítulos do documentário',
+    platesGallerySubtitle: 'Quadros fotorrealistas que acompanham os 12 capítulos do documentário',
     closeButton: 'Fechar',
     watchScene3D: 'Ver Cena no Documentário',
-    exportModalTitle: 'Exportar Animação em Vídeo',
+    exportModalTitle: 'Exportar Filme Completo',
     exportModalSubtitle:
-      'Gera um vídeo reproduzível com movimentos de câmera, raios de luz dourada, legendas e trilha sonora.',
+      'Gera um único vídeo reproduzível com os 12 capítulos, movimentos de câmera, raios de luz dourada, legendas e trilha sonora.',
     durationLabel: 'Duração',
     highlightReelLabel: 'Resumo Cinematográfico',
+    shortFilmLabel: 'Edição Curta',
     fullDocumentaryLabel: 'Documentário Completo',
     resolutionLabel: 'Resolução (16:9 · 30 fps)',
     videoLanguageLabel: 'Idioma do Vídeo e Legendas',
     recordingLabel: 'A gravar',
-    recordingHint: 'Mantenha este separador ativo enquanto o vídeo é gerado em tempo real com a trilha sonora.',
+    recordingHint: 'Mantenha este separador ativo enquanto o filme inteiro é gravado em tempo real com boa compressão.',
     videoReadyLabel: 'Vídeo pronto',
     downloadVideoLabel: 'Baixar Vídeo',
     stopAndSaveLabel: 'Parar e Guardar',
@@ -152,7 +154,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     heroTitle: 'Maxixe',
     heroSubtitle: 'From the Origins of Humanity to the City of the Future',
     chaptersWord: 'Chapters',
-    exportLabel: '3840 × 2160 Export',
+    exportLabel: 'Full Film · 10:00',
     playDocumentary: 'Play Documentary',
     exportVideo: 'Export Video',
     referencePlates: 'Reference Plates',
@@ -177,19 +179,20 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     contextLostBody: 'The 3D viewport was paused by your browser. You can still browse the documentary reference plates.',
     openPlatesButton: 'Open Reference Plates',
     platesGalleryTitle: 'Reference Plates',
-    platesGallerySubtitle: 'Photorealistic visual frames accompanying the documentary chapters',
+    platesGallerySubtitle: 'Photorealistic frames accompanying all 12 documentary chapters',
     closeButton: 'Close',
     watchScene3D: 'Watch Scene in Documentary',
-    exportModalTitle: 'Export Video Animation',
+    exportModalTitle: 'Export Full Film',
     exportModalSubtitle:
-      'Renders a playable video with animated camera moves, volumetric light rays, subtitles, and soundtrack.',
+      'Renders a single playable video with all 12 chapters, animated camera moves, light rays, subtitles, and soundtrack.',
     durationLabel: 'Duration',
     highlightReelLabel: 'Highlight Reel',
+    shortFilmLabel: 'Short Cut',
     fullDocumentaryLabel: 'Full Documentary',
     resolutionLabel: 'Resolution (16:9 · 30 fps)',
     videoLanguageLabel: 'Video & Subtitle Language',
     recordingLabel: 'Recording',
-    recordingHint: 'Keep this tab active while the video renders in real time with the orchestral soundtrack.',
+    recordingHint: 'Keep this tab active while the full film encodes in real time with balanced compression.',
     videoReadyLabel: 'Video ready',
     downloadVideoLabel: 'Download Video',
     stopAndSaveLabel: 'Stop & Save',
@@ -210,7 +213,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     heroTitle: 'Maxixe',
     heroSubtitle: 'Kuhuma Makhaleni nya Vathu guya Cidadi nya Mandziku',
     chaptersWord: 'Zikhatulo',
-    exportLabel: '3840 × 2160',
+    exportLabel: 'Filmi Yotlhe · 10:00',
     playDocumentary: 'Wona Filmi',
     exportVideo: 'Huma Vídeo',
     referencePlates: 'Zifoto nya Historia',
@@ -235,18 +238,19 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     contextLostBody: 'Wuna guwona zifoto nya historia nya Maxixe.',
     openPlatesButton: 'Tlhulela Zifoto',
     platesGalleryTitle: 'Zifoto nya Historia',
-    platesGallerySubtitle: 'Zifoto nya Maxixe ni baía nya Inhambane',
+    platesGallerySubtitle: 'Zifoto nya zikhatulo 12 nya Maxixe ni baía nya Inhambane',
     closeButton: 'Fala',
     watchScene3D: 'Wona Sikhatulo',
-    exportModalTitle: 'Huma Vídeo nya Animação',
-    exportModalSubtitle: 'Gira vídeo ni mpfumo nya nyanza ni timbila, lidimi ni zifoto nya Maxixe.',
+    exportModalTitle: 'Huma Filmi Yotlhe',
+    exportModalSubtitle: 'Gira vídeo yimwe yotlhe ni zikhatulo 12, mpfumo nya nyanza ni timbila, lidimi ni zifoto.',
     durationLabel: 'Tempu',
     highlightReelLabel: 'Resumo nya Vídeo',
+    shortFilmLabel: 'Filmi nya Mpfumu',
     fullDocumentaryLabel: 'Filmi Yotlhe',
     resolutionLabel: 'Qualidade (16:9 · 30 fps)',
     videoLanguageLabel: 'Lidimi nya Vídeo',
     recordingLabel: 'Gugirwa',
-    recordingHint: 'Linda vathu vangu: vídeo yiri gugirwa ni mpfumo.',
+    recordingHint: 'Linda vathu vangu: filmi yotlhe yiri gugirwa ni mpfumo.',
     videoReadyLabel: 'Vídeo yigiridwe',
     downloadVideoLabel: 'Baxa Vídeo',
     stopAndSaveLabel: 'Emisa & Gira',
@@ -282,6 +286,12 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
         },
         {
           text: 'Ao longo de milénios de climas em mudança, os primeiros artesãos leram a pedra, a madeira e as estações — transformando a terra em instrumentos de sobrevivência.',
+        },
+        {
+          text: 'Os ventos quentes do litoral traziam humidade para o interior enquanto os estuários calmos serviam de refúgio nas secas mais longas.',
+        },
+        {
+          text: 'Desde essas auroras distantes, a história humana aprendeu paciência, curiosidade e harmonia com uma paisagem viva voltada para o sol nascente.',
           contextNote: 'Reconstrução artística inspirada no património regional da Idade da Pedra.',
         },
       ],
@@ -300,30 +310,66 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
           text: 'Onde as marés quentes encontravam as dunas douradas, os primeiros Homo sapiens descobriram um refúgio costeiro rico em peixe, marisco e nascentes de água doce.',
         },
         {
-          text: 'Guiadas pelas marés lunares e pelas correntes calmas da baía, as famílias reuniam-se ao entardecer junto às fogueiras — transmitindo saber de geração em geração.',
+          text: 'Cada maré baixa revelava uma despensa natural ao longo dos recifes e lagoas, sustentando famílias com saberes passados dos mais velhos às crianças.',
+        },
+        {
+          text: 'Guiadas pelos ciclos lunares e pelas correntes calmas da baía, as comunidades aprenderam o tempo certo de pescar e abrigar-se sob as palmeiras.',
+        },
+        {
+          text: 'Ao cair da tarde, fogueiras iluminavam vozes, cantos e memórias — lançando os primeiros laços sociais na costa sul de Moçambique.',
           contextNote: 'Inspirado nas tradições costeiras da África Austral.',
         },
       ],
     },
     3: {
-      shortTitle: 'Era Bantu',
-      title: 'Aldeias Bantu e Metalurgia do Ferro',
+      shortTitle: 'Comunidades Bantu',
+      title: 'Comunidades Bantu e Metalurgia',
       eraLabel: 'c. I Milénio d.C.',
       locationLabel: 'Encosta sobre a Baía de Inhambane',
       historicalNote:
-        'Comunidades agrícolas e metalúrgicas de língua Bantu estabeleceram-se no sul de Moçambique durante o primeiro milénio d.C., lançando as raízes culturais de Inhambane.',
+        'Comunidades agrícolas e metalúrgicas de língua Bantu estabeleceram-se no sul de Moçambique no primeiro milénio d.C., lançando raízes culturais duradouras em Inhambane.',
       plateCaption:
         'Povoado de palhotas circulares, lavras em socalcos e forno tradicional de fundição de ferro acima da Baía de Inhambane.',
       narration: [
         {
-          text: 'Com a chegada das comunidades agrícolas de língua Bantu, as colinas sobre a baía ganharam vida com palhotas de colmo, cultivos de mexoeira e laços de comunidade.',
+          text: 'Com a chegada das comunidades agrícolas de língua Bantu durante o primeiro milénio, as colinas sobre a baía ganharam aldeias permanentes.',
         },
         {
-          text: 'Em fornos de barro alimentados a madeira costeira e foles, artesãos forjavam enxadas, lâminas e ferramentas de ferro que transformaram a vida em Inhambane.',
+          text: 'Palhotas circulares de colmo organizavam-se em torno de pátios familiares, enquanto os solos arenosos produziam mexoeira, sorgo, mandioca e frutas.',
+        },
+        {
+          text: 'Em fornos de barro alimentados a madeira costeira e foles, artesãos forjavam enxadas, lâminas e instrumentos de ferro essenciais para o trabalho da terra.',
+        },
+        {
+          text: 'A agricultura e a metalurgia transformaram a região — ancorando comunidades cujos descendentes continuam a dar vida a Inhambane.',
         },
       ],
     },
     4: {
+      shortTitle: 'Bitonga e Timbila',
+      title: 'Cultura Bitonga e Tradição da Timbila',
+      eraLabel: 'Raízes Culturais Vivas',
+      locationLabel: 'Aldeias da Província de Inhambane',
+      historicalNote:
+        'A Província de Inhambane é célebre pela herança costeira Bitonga/Vatonga, pela língua Gitonga e pela tradição musical da timbila no sul de Moçambique.',
+      plateCaption:
+        'Encontro comunitário à sombra das palmeiras ao som tradicional dos xilofones de madeira timbila junto à baía.',
+      narration: [
+        {
+          text: 'Ao longo de gerações, os Bitonga e comunidades vizinhas de Inhambane moldaram uma identidade luminosa ligada ao mar, aos palmares e ao respeito mútuo.',
+        },
+        {
+          text: 'A língua Gitonga deu nome aos ventos, às marés, à família e à memória — preservando provérbios e histórias através dos séculos.',
+        },
+        {
+          text: 'À sombra das palmeiras altas, o som ressonante das timbilas de madeira unia aldeias em celebrações, cerimónias e narrativas de vida.',
+        },
+        {
+          text: 'Esta herança viva tornou-se o coração moral e a hospitalidade calorosa que ainda hoje acolhe quem visita as duas margens da Baía de Inhambane.',
+        },
+      ],
+    },
+    5: {
       shortTitle: 'Era dos Dhows',
       title: 'Comércio dos Dhows no Índico',
       eraLabel: 'Era Comercial Marítima',
@@ -334,66 +380,184 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
         'Tradicionais barcos dhow de madeira e vela latina navegando nas águas douradas da Baía de Inhambane.',
       narration: [
         {
-          text: 'Durante séculos, o porto abrigado da Baía de Inhambane acolheu dhows de madeira vindos do Oceano Índico, com velas latinas enfunadas pelos ventos de monção.',
+          text: 'Durante séculos, o porto abrigado da Baía de Inhambane acolheu dhows de madeira vindos do Oceano Índico, com velas latinas enfunadas pelas monções.',
         },
         {
-          text: 'Madeira, tecidos, cerâmicas, ferro e especiarias cruzavam estas águas — ligando comunidades moçambicanas à África Oriental, Arábia e mares distantes.',
-        },
-      ],
-    },
-    5: {
-      shortTitle: 'Era Colonial',
-      title: 'Encruzilhada Arquitetónica',
-      eraLabel: 'Séc. XVIII – Início Séc. XX',
-      locationLabel: 'Inhambane Histórica e Margem Oposta',
-      historicalNote:
-        'A presença comercial portuguesa na região de Inhambane expandiu-se a partir do século XVIII, marcando a costa com arcadas de cal ocre e cais de pedra.',
-      plateCaption:
-        'Arcadas em tons ocre e branco, telhados de terracota, cais de pedra e torre histórica refletidos nas águas calmas.',
-      narration: [
-        {
-          text: 'Na península oriental, a arquitetura histórica portuguesa ergueu-se ao lado da vida costeira local — fachadas caiadas, arcadas sombreadas e telhados de terracota.',
+          text: 'Navegadores liam estrelas, ondulações e correntes — transformando esta baía natural num ponto estratégico do sudeste africano.',
         },
         {
-          text: 'Cais de pedra e campanários voltavam-se para a margem ocidental, onde um porto crescente e local de encontro viria a chamar-se Maxixe.',
+          text: 'Madeira, tecidos, cerâmicas, ferro, missangas e especiarias cruzavam estas águas, ligando Moçambique à África Oriental, Arábia e Ásia.',
+        },
+        {
+          text: 'Mais do que mercadorias, viajaram saberes de navegação, línguas e costumes que enriqueceram para sempre a cultura costeira.',
         },
       ],
     },
     6: {
-      shortTitle: 'Transformação',
-      title: 'Transformação Através do Tempo',
-      eraLabel: 'Transição para o Presente',
-      locationLabel: 'Orla Ocidental de Maxixe',
+      shortTitle: 'Primeiros Colonos',
+      title: 'Primeiros Colonos e Inhambane Histórica',
+      eraLabel: 'Séc. XVIII – XIX',
+      locationLabel: 'Península Oriental · Inhambane Histórica',
       historicalNote:
-        'Ao longo do século XX e até hoje, Maxixe tornou-se a maior cidade e porta comercial da Província de Inhambane ao longo do corredor da EN1.',
-      plateCaption: 'Transição histórica entre as tradições da Baía de Inhambane e a cidade moderna de Maxixe.',
+        'A presença comercial portuguesa em Inhambane expandiu-se a partir do século XVIII, marcando a península oriental com arcadas de cal e cais de pedra ao lado das comunidades locais.',
+      plateCaption:
+        'Arcadas em tons ocre e branco, telhados de terracota, cais de pedra e torre histórica refletidos nas águas calmas.',
       narration: [
         {
-          text: 'Século após século, trilhos alargaram-se em avenidas, pontes de madeira deram lugar a cais de betão e pequenas povoações cresceram até formar um porto vibrante.',
+          text: 'A partir do século XVIII, comerciantes e administradores portugueses fixaram-se na península oriental de Inhambane, atraídos pela baía calma e abrigada.',
         },
         {
-          text: 'Hoje, Maxixe une herança e horizonte — o coração comercial que liga o corredor sul de Moçambique à beleza eterna da Baía de Inhambane.',
+          text: 'Fachadas caiadas, arcadas sombreadas, cais de pedra e telhados de terracota ergueram-se ao lado de uma sociedade costeira já rica e organizada.',
+        },
+        {
+          text: 'O período colonial trouxe novas trocas e arquitetura, mas também profundas desigualdades que puseram à prova a resistência do povo moçambicano.',
+        },
+        {
+          text: 'Dos cais de pedra de Inhambane, olhava-se para o oeste através do canal — onde outra povoação serena começava discretamente a nascer.',
         },
       ],
     },
     7: {
-      shortTitle: 'Maxixe Moderna',
-      title: 'Maxixe Moderna e o Futuro',
-      eraLabel: 'Presente e Horizonte',
+      shortTitle: 'Maxixe Velha',
+      title: 'O Surgimento de Maxixe Velha',
+      eraLabel: 'Raízes do Séc. XIX',
+      locationLabel: 'Margem Ocidental · Maxixe Velha',
+      historicalNote:
+        'A tradição oral e a memória regional recordam os primeiros povoados costeiros, famílias pescadoras e palmares na margem ocidental que deu origem à Maxixe Velha.',
+      plateCaption:
+        'Amanhecer sereno sobre a histórica Maxixe Velha: habitações tradicionais, trilhos arenosos e canoas voltadas para Inhambane.',
+      narration: [
+        {
+          text: 'Na margem oposta à península, protegida por vastos palmares e enseadas tranquilas, surgiram os primeiros lares daquilo que ficou conhecido como Maxixe Velha.',
+        },
+        {
+          text: 'Os seus primeiros residentes eram famílias pescadoras, lavradores e artesãos que percorriam trilhos de terra vermelha entre as palhotas e a maré calma.',
+        },
+        {
+          text: 'Todas as manhãs, canoas de madeira partiam pela neblina levando peixe fresco, cocos e produtos da terra até à cidade de Inhambane.',
+        },
+        {
+          text: 'Humildes, solidárias e ligadas ao mar, essas comunidades fundadoras plantaram a base humana eterna da futura cidade de Maxixe.',
+        },
+      ],
+    },
+    8: {
+      shortTitle: 'A Travessia',
+      title: 'Primeiros Residentes, Comércio e a Travessia',
+      eraLabel: 'Início do Séc. XX',
+      locationLabel: 'Cais e Mercado Histórico de Maxixe',
+      historicalNote:
+        'Com o encontro das rotas terrestres na margem ocidental frente a Inhambane, Maxixe tornou-se um vibrante ponto de travessia, mercado e comércio.',
+      plateCaption:
+        'Antigo cais de madeira e pedra, barcos à vela e mercado animado junto aos palmares da margem histórica de Maxixe.',
+      narration: [
+        {
+          text: 'Quando as estradas do interior passaram a convergir na margem ocidental, Maxixe transformou-se de aldeia tranquila em encruzilhada entre terra e mar.',
+        },
+        {
+          text: 'Cais de madeira e pedra avançaram sobre as águas turquesa, acolhendo embarcações cheias de passageiros, cestos, castanha de caju e mantimentos.',
+        },
+        {
+          text: 'Famílias locais, trabalhadores do porto e primeiros comerciantes animavam mercados ao ar livre sob varandas sombreadas, unindo negócios e convivência.',
+        },
+        {
+          text: 'Duas margens, uma só baía: cada travessia reforçava os laços entre os bairros crescentes de Maxixe e a histórica Inhambane.',
+        },
+      ],
+    },
+    9: {
+      shortTitle: 'Independência',
+      title: 'A Independência e o Renascer (1975)',
+      eraLabel: '25 de Junho de 1975',
+      locationLabel: 'Maxixe e Província de Inhambane',
+      historicalNote:
+        'Moçambique proclamou a sua independência a 25 de Junho de 1975, abrindo um novo capítulo de soberania, unidade, educação e desenvolvimento conduzido pelo povo.',
+      plateCaption:
+        'Celebração digna e luminosa da independência de Moçambique e da esperança coletiva sob as palmeiras junto à baía.',
+      narration: [
+        {
+          text: 'A 25 de Junho de 1975, Moçambique conquistou a sua independência — inaugurando uma nova era de liberdade, dignidade e orgulho nacional.',
+        },
+        {
+          text: 'Nas praças arborizadas da Província de Inhambane, anciãos, mães e crianças reuniram-se sob o sol dourado para celebrar um futuro soberano.',
+        },
+        {
+          text: 'Escolas cresceram, bairros organizaram-se e novas gerações assumiram o destino das suas cidades, portos e instituições comunitárias.',
+        },
+        {
+          text: 'Com esperança trazida pela brisa do Índico, Maxixe iniciou a sua jornada para se tornar o grande polo comercial da província.',
+        },
+      ],
+    },
+    10: {
+      shortTitle: 'Cidade Atual',
+      title: 'O Surgimento da Cidade Atual e a EN1',
+      eraLabel: 'Final do Séc. XX – Hoje',
+      locationLabel: 'Corredor Urbano de Maxixe · EN1',
+      historicalNote:
+        'Ao longo do final do século XX, Maxixe consolidou-se como a maior cidade e principal porta comercial da Província de Inhambane ao longo da estrada nacional EN1.',
+      plateCaption:
+        'Evolução urbana de Maxixe ligando a herança histórica da baía ao corredor comercial da EN1.',
+      narration: [
+        {
+          text: 'Década após década, antigos trilhos de terra alargaram-se em avenidas asfaltadas ligando o norte e o sul através do corredor da estrada EN1.',
+        },
+        {
+          text: 'Cais de madeira deram lugar a pontes de betão, enquanto pequenos pontos de comércio floresceram em escolas, bancos, hospitais e bairros dinâmicos.',
+        },
+        {
+          text: 'Famílias chegaram de vários distritos em busca de educação e oportunidade — transformando Maxixe na maior cidade da Província de Inhambane.',
+        },
+        {
+          text: 'Onde antes repousava a tranquila Maxixe Velha, ergueu-se uma cidade moderna que preserva a alma acolhedora da baía.',
+        },
+      ],
+    },
+    11: {
+      shortTitle: 'Marginal e Baía',
+      title: 'Vida na Marginal, Mercados e Baía',
+      eraLabel: 'Presente',
       locationLabel: 'Marginal de Maxixe e Baía de Inhambane',
       historicalNote:
-        'Vista aérea destacando a Marginal arborizada de palmeiras, mercados movimentados, barcos de pesca, ferry de ligação a Inhambane e desenvolvimento urbano.',
+        'Panorama aéreo celebrando a Marginal arborizada de palmeiras, mercados vibrantes, barcos de pesca, ferry diário e vista sobre Inhambane.',
       plateCaption:
         'Panorama aéreo ao pôr do sol sobre a Marginal de Maxixe, contemplando a Baía de Inhambane e a cidade histórica.',
       narration: [
         {
-          text: 'Ao longo da Marginal emoldurada por palmeiras, o pôr do sol dourado dança sobre a Baía de Inhambane enquanto pescadores, comerciantes e famílias enchem o passeio de vida.',
+          text: 'Hoje, ao longo da Marginal emoldurada por palmeiras, o sol dourado brilha sobre a Baía de Inhambane enquanto barcos de pesca regressam a casa.',
         },
         {
-          text: 'Mercados coloridos, avenidas arborizadas e nova arquitetura costeira refletem uma cidade moldada pela resiliência, cultura e espírito de futuro.',
+          text: 'Nos mercados coloridos, capulanas, marisco fresco, castanha e sorrisos revelam o ritmo autêntico e generoso do dia a dia moçambicano.',
         },
         {
-          text: 'Das primeiras pegadas humanas aos ferries que ligam Maxixe e Inhambane hoje — a história desta baía continua a brilhar rumo ao futuro de Moçambique.',
+          text: 'Ferries de passageiros e veleiros tradicionais cruzam sem cessar o canal, unindo Maxixe e Inhambane como duas metades da mesma história.',
+        },
+        {
+          text: 'Estudantes, pescadores, comerciantes e anciãos partilham esta orla — prova viva de que o progresso brilha mais forte quando nasce da comunidade.',
+        },
+      ],
+    },
+    12: {
+      shortTitle: 'Cidade do Futuro',
+      title: 'Maxixe: Cidade do Futuro',
+      eraLabel: 'Horizonte à Frente',
+      locationLabel: 'Marginal de Maxixe e Futuro Sustentável',
+      historicalNote:
+        'Visualização artística imaginando arquitetura costeira sustentável, energias limpas, parques verdes e prosperidade ligada à Baía de Inhambane.',
+      plateCaption:
+        'Pôr do sol visionário sobre a futura Maxixe sustentável: arquitetura costeira em madeira e pedra, Marginal verde e travessia limpa.',
+      narration: [
+        {
+          text: 'Olhando para o horizonte, Maxixe projeta um futuro que respeita a baía: passeios verdes arborizados, energia limpa e arquitetura em harmonia com o mar.',
+        },
+        {
+          text: 'Jovens formados em ciência, arte, turismo e tecnologia levam adiante o génio dos antepassados que moldaram pedra, ferro e velas ao vento.',
+        },
+        {
+          text: 'Embarcações silenciosas, comércio sustentável e espaços comunitários preservam a beleza serena da Baía de Inhambane para as próximas gerações.',
+        },
+        {
+          text: 'Das primeiras pegadas humanas até à cidade luminosa do amanhã — esta é Maxixe, um farol de memória, força e futuro para Moçambique.',
         },
       ],
     },
@@ -406,13 +570,20 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
       locationLabel: 'Southeastern African Coastline',
       historicalNote:
         'Artistic reconstruction inspired by broader Southern and East African palaeoanthropology; specific early hominin fossils have not been excavated at Maxixe.',
-      plateCaption: 'Artistic reconstruction of early hominins crafting stone tools at dawn along ancient coastal dunes.',
+      plateCaption:
+        'Artistic reconstruction of early hominins crafting stone tools at dawn along ancient coastal dunes.',
       narration: [
         {
           text: 'Long before maps named these shores, the rhythm of southern Africa shaped humanity’s earliest steps between savanna ridge and Indian Ocean tide.',
         },
         {
           text: 'Across millennia of shifting climates, early toolmakers read stone, wood, and season—turning raw earth into the first instruments of survival.',
+        },
+        {
+          text: 'Warm coastal winds carried moisture inland while quiet estuaries offered shelter from the harsher droughts of the deep interior.',
+        },
+        {
+          text: 'From those distant dawns, the human story learned patience, curiosity, and harmony with a living landscape facing the rising sun.',
           contextNote: 'Artistic reconstruction inspired by regional Stone Age heritage.',
         },
       ],
@@ -424,13 +595,20 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
       locationLabel: 'Ancestral Inhambane Shore',
       historicalNote:
         'Visual representation of coastal foraging lifeways documented along southern Mozambique and neighbouring Indian Ocean littorals.',
-      plateCaption: 'Early coastal communities gathering marine life and fishing along shallow turquoise tides.',
+      plateCaption:
+        'Early coastal communities gathering marine life and fishing along shallow turquoise tides.',
       narration: [
         {
           text: 'Where warm tides met golden dunes, early Homo sapiens discovered a sheltered coastal sanctuary rich in fish, shellfish, and fresh coastal springs.',
         },
         {
-          text: 'Guided by lunar tides and gentle bay currents, families gathered at dusk around driftwood fires—building knowledge passed across generations.',
+          text: 'Every low tide opened a natural pantry along the reef and lagoon, sustaining families with knowledge passed carefully from elder to child.',
+        },
+        {
+          text: 'Guided by lunar cycles and gentle bay currents, early fishers learned when to wade, when to cast, and when to shelter under coastal palms.',
+        },
+        {
+          text: 'At dusk, driftwood fires illuminated voices, songs, and memory—laying the earliest social bonds along southern Mozambique’s shoreline.',
           contextNote: 'Inspired by broader southern African coastal foraging traditions.',
         },
       ],
@@ -441,85 +619,237 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
       eraLabel: 'c. 1st Millennium CE',
       locationLabel: 'Coastal Ridge Overlooking the Bay',
       historicalNote:
-        'Early farming and iron-smelting communities settled across southern Mozambique during the first millennium CE, forming the deep cultural roots of Inhambane Province.',
-      plateCaption: 'Thatched rondavel settlement, terraced crops, and a clay bloomery iron furnace above Inhambane Bay.',
+        'Early farming and iron-smelting communities settled across southern Mozambique during the first millennium CE, forming deep cultural roots in Inhambane Province.',
+      plateCaption:
+        'Thatched rondavel settlement, terraced crops, and a clay bloomery iron furnace above Inhambane Bay.',
       narration: [
         {
-          text: 'With the arrival of Bantu-speaking farming communities, the ridges above the bay came alive with thatched homes, cultivated millet, and enduring kinship.',
+          text: 'With the arrival of Bantu-speaking farming communities during the first millennium, the ridges overlooking the bay came alive with permanent villages.',
         },
         {
-          text: 'In earthen bloomery furnaces fed by coastal hardwood and bellows, artisans forged iron hoes, blades, and tools that reshaped life along Inhambane Bay.',
+          text: 'Circular thatched homes gathered around courtyards of kinship, while fertile sandy soils yielded millet, sorghum, cassava, and fruit.',
+        },
+        {
+          text: 'In clay bloomery furnaces fed by coastal hardwood and bellows, skilled artisans smelted iron into hoes, blades, and durable household tools.',
+        },
+        {
+          text: 'Agriculture and metallurgy transformed the region—anchoring enduring communities whose descendants still call Inhambane home.',
         },
       ],
     },
     4: {
+      shortTitle: 'Bitonga & Timbila',
+      title: 'Bitonga Culture & Timbila Heritage',
+      eraLabel: 'Living Cultural Roots',
+      locationLabel: 'Inhambane Province Villages',
+      historicalNote:
+        'Inhambane Province is renowned for its Bitonga/Vatonga coastal heritage, the Gitonga language, and the celebrated wooden timbila musical traditions of southern Mozambique.',
+      plateCaption:
+        'Community gathering beneath swaying palms listening to traditional wooden timbila musicians along the bay.',
+      narration: [
+        {
+          text: 'Over generations, the Bitonga and neighboring communities of Inhambane cultivated a luminous identity shaped by sea, coconut groves, and mutual respect.',
+        },
+        {
+          text: 'The Gitonga language gave name to winds, tides, kinship, and memory—preserving proverbs and stories across centuries of change.',
+        },
+        {
+          text: 'Beneath the shade of towering palms, the resonant voice of wooden timbila xylophones united villagers in celebration, ceremony, and storytelling.',
+        },
+        {
+          text: 'This living heritage became the moral compass and warm hospitality that visitors still feel on both sides of Inhambane Bay.',
+        },
+      ],
+    },
+    5: {
       shortTitle: 'Dhow Era',
       title: 'Indian Ocean Dhow Trade',
       eraLabel: 'Maritime Trading Era',
       locationLabel: 'Inhambane Bay Channel',
       historicalNote:
         'Inhambane Bay connected southern Mozambique to the wider western Indian Ocean monsoon network navigated by wooden lateen-sail dhows.',
-      plateCaption: 'Traditional wooden lateen-sail dhows navigating the golden monsoon waters of Inhambane Bay.',
+      plateCaption:
+        'Traditional wooden lateen-sail dhows navigating the golden monsoon waters of Inhambane Bay.',
       narration: [
         {
-          text: 'For centuries, the calm anchorage of Inhambane Bay drew wooden dhows across the Indian Ocean, their lateen sails curved to the seasonal monsoon winds.',
+          text: 'For centuries, the calm anchorage of Inhambane Bay drew wooden dhows across the Indian Ocean, their lateen sails curved to seasonal monsoon winds.',
         },
         {
-          text: 'Timber, woven cloth, ceramics, iron, and spice crossed these waters—linking coastal Mozambican communities with East Africa, Arabia, and distant seas.',
-        },
-      ],
-    },
-    5: {
-      shortTitle: 'Colonial Era',
-      title: 'Architectural Crossroads',
-      eraLabel: '18th – Early 20th Century',
-      locationLabel: 'Historic Inhambane & Opposite Shore',
-      historicalNote:
-        'Portuguese trading presence in the Inhambane region expanded from the 18th century, shaping coastal townscapes with ochre plaster arcades and stone quays.',
-      plateCaption: 'Ochre plaster arcades, terracotta roofs, stone jetty, and historic belfry reflecting on calm bay waters.',
-      narration: [
-        {
-          text: 'Across the eastern peninsula, historic Portuguese colonial architecture took root beside local coastal life—whitewashed walls, arched verandas, and terracotta roofs.',
+          text: 'Navigators read stars, swells, and shifting currents—turning this sheltered natural harbor into a vital gateway along the southeastern coast.',
         },
         {
-          text: 'Stone quays and belfries stood facing the western shore, where a growing landing and market town across the water would become known as Maxixe.',
+          text: 'Timber, woven cloth, ceramics, ironwork, beads, and spice crossed these waters—connecting Mozambique with East Africa, Arabia, and Asia.',
+        },
+        {
+          text: 'More than cargo moved between ports: languages, boatbuilding skills, and coastal customs mingled forever along the bay’s golden horizon.',
         },
       ],
     },
     6: {
-      shortTitle: 'Transformation',
-      title: 'Transformation Through Time',
-      eraLabel: 'Transition to the Present',
-      locationLabel: 'Maxixe Western Waterfront',
+      shortTitle: 'First Settlers',
+      title: 'Early Colonizers & Historic Inhambane',
+      eraLabel: '18th – 19th Century',
+      locationLabel: 'Eastern Peninsula · Historic Inhambane',
       historicalNote:
-        'Over the twentieth century and beyond, Maxixe grew into the largest city and commercial gateway of Inhambane Province along the EN1 coastal corridor.',
-      plateCaption: 'Historical transition uniting Inhambane Bay heritage with modern Maxixe.',
+        'Portuguese trading presence in Inhambane expanded from the 18th century, shaping the eastern peninsula with ochre plaster arcades, civic buildings, and stone quays alongside local communities.',
+      plateCaption:
+        'Ochre plaster arcades, terracotta roofs, stone jetty, and historic belfry reflecting on calm bay waters.',
       narration: [
         {
-          text: 'Century by century, footpaths widened into avenues, timber jetties became concrete piers, and coastal hamlets grew into a thriving urban harbor.',
+          text: 'From the eighteenth century onward, Portuguese traders and administrators settled along the eastern peninsula of Inhambane, drawn by the calm deep bay.',
         },
         {
-          text: 'Today, Maxixe bridges heritage and horizon—the vibrant commercial heart linking Mozambique’s southern corridor to the timeless beauty of Inhambane Bay.',
+          text: 'Lime-washed facades, arched verandas, stone quays, and terracotta roofs rose beside an already vibrant coastal society built by local families.',
+        },
+        {
+          text: 'The colonial era brought new commerce and architecture, yet also profound hardship and inequality that tested the resilience of the Mozambican people.',
+        },
+        {
+          text: 'From Inhambane’s stone piers, settlers and merchants gazed west across the shimmering channel—where another peaceful settlement was quietly taking root.',
         },
       ],
     },
     7: {
-      shortTitle: 'Modern Maxixe',
-      title: 'Modern Maxixe & The Future',
-      eraLabel: 'Present Day & Horizon',
-      locationLabel: 'Maxixe Marginal & Inhambane Bay',
+      shortTitle: 'Maxixe Velha',
+      title: 'The Birth of Maxixe Velha',
+      eraLabel: '19th Century Roots',
+      locationLabel: 'Western Shore · Maxixe Velha',
       historicalNote:
-        'Aerial visualization highlighting Maxixe’s palm-lined Marginal waterfront, bustling markets, fishing boats, passenger ferry, urban corridor, and view toward Inhambane.',
-      plateCaption: 'Golden-hour aerial panorama over Maxixe’s Marginal waterfront looking across Inhambane Bay toward historic Inhambane.',
+        'Oral tradition and regional history recall early coastal homesteads, fishing families, and palm-grove settlements along Maxixe’s western shore facing Inhambane.',
+      plateCaption:
+        'Peaceful sunrise over historic Maxixe Velha: thatched homesteads, sandy footpaths, and dugout canoes facing Inhambane.',
       narration: [
         {
-          text: 'Along the palm-lined Marginal waterfront, golden sunset dances over Inhambane Bay while fishing boats, traders, and families fill the promenade with life.',
+          text: 'Opposite the peninsula, sheltered by dense coconut groves and soft sandy coves, stood the earliest homes of what would become known as Maxixe Velha.',
         },
         {
-          text: 'Colorful markets, shaded avenues, and rising coastal architecture reflect a city shaped by resilience, culture, and forward-looking urban spirit.',
+          text: 'Its first residents were fishing families, farmers, and artisans who walked red-earth trails between small homesteads, orchards, and the quiet tide.',
         },
         {
-          text: 'From the first human footprints to the ferries linking Maxixe and Inhambane today—the story of this bay shines onward toward Mozambique’s future.',
+          text: 'Every morning, carved wooden canoes pushed off into the mist, ferrying fresh catch, coconuts, and produce across the bay toward Inhambane.',
+        },
+        {
+          text: 'Quiet, generous, and deeply tied to the sea, these founding communities planted the enduring human foundation of the city to come.',
+        },
+      ],
+    },
+    8: {
+      shortTitle: 'The Crossing',
+      title: 'Early Residents, Trade & The Crossing',
+      eraLabel: 'Early 20th Century',
+      locationLabel: 'Maxixe Landing Jetty & Market Shore',
+      historicalNote:
+        'As overland routes met the bay opposite Inhambane, Maxixe grew steadily into a lively crossing point, waterfront market, and commercial center.',
+      plateCaption:
+        'Early timber-and-stone landing jetty, wooden sailboats, and lively open-air market along the historic Maxixe shore.',
+      narration: [
+        {
+          text: 'As inland roads began converging on the western bank, Maxixe evolved from quiet coastal hamlet into a vital meeting point of land and sea.',
+        },
+        {
+          text: 'Timber and stone jetties reached into turquoise shallows, welcoming small boats loaded with passengers, woven baskets, cashews, and daily provisions.',
+        },
+        {
+          text: 'Local families, dockworkers, and early merchants built lively open-air markets beneath shaded verandas where trade and conversation intertwined.',
+        },
+        {
+          text: 'Two shores, one bay: every crossing strengthened the bond between Maxixe’s growing neighborhoods and historic Inhambane across the water.',
+        },
+      ],
+    },
+    9: {
+      shortTitle: 'Independence',
+      title: 'Independence & Rebirth (1975)',
+      eraLabel: 'June 25, 1975',
+      locationLabel: 'Maxixe & Inhambane Province',
+      historicalNote:
+        'Mozambique proclaimed independence on June 25, 1975, opening a new chapter of national dignity, unity, education, and locally led urban development.',
+      plateCaption:
+        'Dignified golden-hour celebration of Mozambican independence and hope beneath palm trees along the bay.',
+      narration: [
+        {
+          text: 'On June twenty-fifth, nineteen seventy-five, Mozambique claimed its independence—awakening a new era of freedom, dignity, and collective pride.',
+        },
+        {
+          text: 'Along the palm-lined squares of Inhambane Province, elders, mothers, and children gathered beneath warm coastal skies to celebrate a sovereign future.',
+        },
+        {
+          text: 'Schools expanded, neighborhoods reorganized, and generations stepped forward to guide the destiny of their own towns, harbors, and institutions.',
+        },
+        {
+          text: 'With hope carried on the Indian Ocean breeze, Maxixe began its transformation into the vibrant commercial heart of the entire province.',
+        },
+      ],
+    },
+    10: {
+      shortTitle: 'City Rising',
+      title: 'Rise of the Modern City & EN1',
+      eraLabel: 'Late 20th Century – Today',
+      locationLabel: 'Maxixe Urban Corridor · EN1',
+      historicalNote:
+        'Over the late twentieth century, Maxixe grew into the largest city and primary commercial gateway of Inhambane Province along Mozambique’s EN1 national highway.',
+      plateCaption:
+        'Urban evolution of Maxixe uniting Inhambane Bay heritage with the modern EN1 commercial corridor.',
+      narration: [
+        {
+          text: 'Decade by decade, red-earth paths widened into paved avenues, linking the province northward and southward along the vital EN1 coastal corridor.',
+        },
+        {
+          text: 'Timber landings evolved into concrete piers, and small trading corners blossomed into banks, hospitals, schools, workshops, and busy districts.',
+        },
+        {
+          text: 'Families arrived from surrounding districts seeking education, opportunity, and enterprise—shaping Maxixe into the province’s largest urban center.',
+        },
+        {
+          text: 'Where Maxixe Velha once slept beneath quiet palms, a dynamic modern city rose while never forgetting its roots beside the water.',
+        },
+      ],
+    },
+    11: {
+      shortTitle: 'Marginal & Bay',
+      title: 'Life on the Marginal & Bay',
+      eraLabel: 'Present Day',
+      locationLabel: 'Maxixe Marginal & Inhambane Bay',
+      historicalNote:
+        'Aerial view celebrating Maxixe’s palm-lined Marginal waterfront, vibrant markets, fishing craft, daily passenger ferry, and sweeping panorama toward Inhambane.',
+      plateCaption:
+        'Golden-hour aerial panorama over Maxixe’s Marginal waterfront looking across Inhambane Bay toward historic Inhambane.',
+      narration: [
+        {
+          text: 'Along Maxixe’s palm-lined Marginal today, golden light dances across Inhambane Bay as fishing boats glide home and evening breezes cool the shore.',
+        },
+        {
+          text: 'In colorful markets, capulanas, fresh seafood, cashews, and laughter capture the authentic rhythm and warmth of everyday Mozambican life.',
+        },
+        {
+          text: 'Passenger ferries and traditional sailboats trace tireless paths between Maxixe and Inhambane, uniting twin cities across sparkling blue water.',
+        },
+        {
+          text: 'Students, traders, fishers, and elders share this promenade—living proof that progress shines brightest when rooted in community.',
+        },
+      ],
+    },
+    12: {
+      shortTitle: 'The Future',
+      title: 'Maxixe: City of the Future',
+      eraLabel: 'Horizon Ahead',
+      locationLabel: 'Maxixe Waterfront & Future Horizon',
+      historicalNote:
+        'Visionary artistic visualization imagining sustainable coastal architecture, clean energy, green promenades, and ocean-connected prosperity for Maxixe.',
+      plateCaption:
+        'Visionary golden sunset over sustainable future Maxixe: timber-and-limestone coastal architecture, green Marginal, and clean bay ferries.',
+      narration: [
+        {
+          text: 'Looking ahead, Maxixe imagines a future that honors its bay: shaded green promenades, renewable coastal energy, and architecture breathing with the sea.',
+        },
+        {
+          text: 'Youth trained in science, tourism, art, and technology carry forward the ingenuity of ancestors who once shaped stone, smelted iron, and sailed the winds.',
+        },
+        {
+          text: 'Clean ferries, vibrant parks, and thriving local businesses can preserve the calm beauty of Inhambane Bay for generations yet to be born.',
+        },
+        {
+          text: 'From the first human footprints to the glowing city of tomorrow—this is Maxixe, a timeless beacon of heritage, resilience, and hope for Mozambique.',
         },
       ],
     },
@@ -532,15 +862,20 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
       locationLabel: 'Tiga nya Nyanza nya África',
       historicalNote:
         'Adaptação respeitosa em Gitonga (Inhambane/Maxixe). Reconstrução artística inspirada na pré-história da África Austral.',
-      plateCaption: 'Vathu nya gale-gale vakutirisa maribye nya tsimbila ngu ligamba nya nyanza.',
+      plateCaption: 'Vathu nya gale-gale vakutirisa maribye ngu ligamba nya nyanza.',
       narration: [
         {
-          text: 'Gale-gale, mwana nya vathu atsambile avangela tiga nya África ni mati nya Nyanza Índico.',
+          text: 'Gale-gale, vathu va Makhaleni vatsambile avangela tiga nya África ni mati nya Nyanza Índico.',
           contextNote: 'Gitonga · Adaptação cultural sujeita a revisão por falantes nativos.',
         },
         {
           text: 'Vathu valangile maribye, miri ni mheho — vatumela zikurulo nya gupanya tiga yeyi.',
-          contextNote: 'Adaptação artística inspirada no património antigo da África Austral.',
+        },
+        {
+          text: 'Mheho nya nyanza yaruma mati ni wuhanya, vathu vawana ligamba nya guhanya.',
+        },
+        {
+          text: 'Kuhuma muthani yoyo, historia nya vathu yigundzile wuthombi ni wutshama ni misava.',
         },
       ],
     },
@@ -550,7 +885,7 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
       eraLabel: 'Homo sapiens nya Makhaleni',
       locationLabel: 'Nyanza nya Inhambane',
       historicalNote:
-        'Os Bitonga são historicamente um povo ligado ao mar e à pesca na Baía de Inhambane (adaptação em Gitonga).',
+        'Os Bitonga têm ligação ancestral ao mar e à pesca na Baía de Inhambane (adaptação em Gitonga).',
       plateCaption: 'Vathu nya nyanza vakurava mala ni gukha mati nya guhanya ligamba.',
       narration: [
         {
@@ -558,7 +893,13 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
           contextNote: 'Gitonga · mala = peixe · mati = água · nyanza = mar/baía.',
         },
         {
-          text: 'Ngu mheho nya ligamba ni mwelo, dzifamilia dzahlangana muti ni mudzilo — dzigundzisa vana.',
+          text: 'Kwa madziva ni milambu nya ligamba, dzifamilia dzawana nya nya gupanya vana.',
+        },
+        {
+          text: 'Ngu mheho nya ligamba ni mwelo, vafambi nya nyanza vagundzile tempu nya gurava mala.',
+        },
+        {
+          text: 'Muti ni mudzilo wa matshikulwani, dzifamilia dzahlangana dzigundzisa wutivi nya vathu.',
         },
       ],
     },
@@ -568,7 +909,7 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
       eraLabel: 'c. I Milénio d.C.',
       locationLabel: 'Midzi Heya nya Nyanza',
       historicalNote:
-        'As comunidades agrícolas Bantu moldaram as aldeias (midzi) e a metalurgia de ferro em Inhambane.',
+        'As comunidades Bantu moldaram as aldeias (midzi) e a metalurgia de ferro em Inhambane.',
       plateCaption: 'Midzi nya zinyumba, masimu ni fornu nya ntsimbo heya nya nyanza nya Inhambane.',
       narration: [
         {
@@ -576,80 +917,223 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
           contextNote: 'Gitonga · midzi = aldeias · vathu = pessoas.',
         },
         {
-          text: 'Ngu mudzilo ni mafumbu nya ntsimbo, vatirisi vagirile zikurulo nya gulima ni gupanya Inhambane.',
+          text: 'Masimu nya misava yilengile mapa milhetu, mandyoka ni zisaka nya gudla dzifamilia.',
+        },
+        {
+          text: 'Ngu mudzilo ni mafumbu nya ntsimbo, vatirisi vagirile zikurulo nya gulima ni gupanya.',
+        },
+        {
+          text: 'Wulimi ni ntsimbo zicicile historia — vana vavo va tsama Inhambane namuhla.',
         },
       ],
     },
     4: {
-      shortTitle: 'Mabava / Dhows',
-      title: 'Mabava nya Nyanza Índico',
-      eraLabel: 'Tempu nya Tshikofa nya Nyanza',
-      locationLabel: 'Mati nya Baía nya Inhambane',
+      shortTitle: 'Bitonga & Timbila',
+      title: 'Wutomi nya Bitonga ni Timbila',
+      eraLabel: 'Tshilombe nya Vathu',
+      locationLabel: 'Midzi nya Inhambane',
       historicalNote:
-        'Os barcos tradicionais (bava / dhows) ligaram a Baía de Inhambane ao comércio do Oceano Índico.',
-      plateCaption: 'Mabava nya muti (dhows) makutsimbila ngu mheho heya nya mati nya Inhambane.',
+        'A cultura Bitonga/Vatonga, a língua Gitonga e a música da timbila são tesouros vivos da Província de Inhambane.',
+      plateCaption: 'Vathu nya Bitonga vakubonga timbila heya nya miri nya kokonati ligamba nya nyanza.',
       narration: [
         {
-          text: 'Ngu mazana nya myaka, mabava nya muti makutsimbila mati nya Inhambane, makusungulwa ngu mheho nya nyanza.',
-          contextNote: 'Gitonga · bava = barco/canoa · mheho = vento.',
+          text: 'Vathu nya Bitonga va Inhambane vakhile wutomi nya wuthombi, nyanza ni miri nya kokonati.',
+          contextNote: 'Gitonga · lidimi = língua · timbila = xilofone tradicional.',
         },
         {
-          text: 'Tshikofa nya nyanza yahlanganyisile vathu nya Moçambique ni matiga nya mwaa — tshilombe ni wubumo.',
+          text: 'Lidimi nya Gitonga yipa dzina kwa mheho, mati, familia ni historia nya vakulu.',
+        },
+        {
+          text: 'Hansi nya miri, mpfumo nya timbila wahlanganyisa midzi ngu tshilombe ni wubumo.',
+        },
+        {
+          text: 'Wutomi owe wupha wumunhu ni wamuhile kwa muthu yeyothe anafika Inhambane ni Maxixe.',
         },
       ],
     },
     5: {
-      shortTitle: 'Inhambane',
-      title: 'Zinyumba nya Inhambane & Maxixe',
-      eraLabel: 'Séc. XVIII – XX',
-      locationLabel: 'Inhambane & Tiga nya Maxixe',
+      shortTitle: 'Mabava / Dhows',
+      title: 'Mabava nya Nyanza Índico',
+      eraLabel: 'Tempu nya Tshikofa',
+      locationLabel: 'Mati nya Baía nya Inhambane',
       historicalNote:
-        'A arquitetura histórica ergueu-se em Inhambane frente à margem ocidental onde cresceu Maxixe.',
-      plateCaption: 'Zinyumba nya gale nya Inhambane ni cais nya ribye heya nya mati.',
+        'Os barcos tradicionais (bava / dhows) ligaram a Baía de Inhambane ao comércio do Oceano Índico.',
+      plateCaption: 'Mabava nya muti makutsimbila ngu mheho heya nya mati nya Inhambane.',
       narration: [
         {
-          text: 'Kwa Inhambane, zinyumba nya ribye ni mifula yadongwa ligamba nya nyanza, palala ni vathu va nyanza.',
+          text: 'Ngu mazana nya myaka, mabava nya muti makutsimbila mati nya Inhambane ngu mheho nya nyanza.',
+          contextNote: 'Gitonga · bava = barco/canoa · mheho = vento.',
         },
         {
-          text: 'Ngako kutshama tshikofa nya mandziku ligo nya mati — tiga yeyi yidhanwile Maxixe.',
+          text: 'Vafambi valangile dzinyenyezi ni mati, vagira baía yeyi yive porti nya wubumo.',
+        },
+        {
+          text: 'Tshikofa nya nyanza yahlanganyisile vathu nya Moçambique ni matiga nya mwaa.',
+        },
+        {
+          text: 'Wutivi, lidimi ni tshilombe zahlangana ligamba nya nyanza yeyi.',
         },
       ],
     },
     6: {
-      shortTitle: 'Gucica',
-      title: 'Gucica nya Tempu',
-      eraLabel: 'Guya Mwakani',
-      locationLabel: 'Maxixe Ligamba nya Nyanza',
+      shortTitle: 'Colonos & Inhambane',
+      title: 'Vakoloni ni Inhambane nya Gale',
+      eraLabel: 'Séc. XVIII – XIX',
+      locationLabel: 'Inhambane nya Península',
       historicalNote:
-        'Ao longo das gerações, Maxixe cresceu de pequena povoação costeira até se tornar o coração comercial da província.',
-      plateCaption: 'Gucica nya Inhambane ni Maxixe guya cidadi nya mandziku.',
+        'A presença portuguesa em Inhambane cresceu no século XVIII frente às comunidades locais da baía.',
+      plateCaption: 'Zinyumba nya ribye ni cais nya Inhambane heya nya mati.',
       narration: [
         {
-          text: 'Ngu tempu, dzindzila dzahunduka dzirua, midzi yikula yihunduka cidadi nya vathu ni tshikofa.',
+          text: 'Kwa século XVIII, vacoloni nya Portugal vaakhile zinyumba kwa península nya Inhambane.',
         },
         {
-          text: 'Namuhla, Maxixe i mbilu nya Inhambane — yihlanganyisa historia ni mandziku nya Moçambique.',
+          text: 'Zinyumba nya ribye ni mifula yadongwa palala ni midzi nya vathu va nyanza.',
+        },
+        {
+          text: 'Tempu yoyo yileta tshikofa, kambe yileta na wukhaleli kwa vathu va Moçambique.',
+        },
+        {
+          text: 'Kuhuma cais nya Inhambane, vathu valanga ligamba ligo — laha Maxixe Velha yakule.',
         },
       ],
     },
     7: {
-      shortTitle: 'Maxixe Namuhla',
-      title: 'Maxixe & Mandziku',
-      eraLabel: 'Namuhla ni Mandziku',
-      locationLabel: 'Marginal nya Maxixe & Nyanza',
+      shortTitle: 'Maxixe Velha',
+      title: 'Makhaleni nya Maxixe Velha',
+      eraLabel: 'Séc. XIX',
+      locationLabel: 'Ligamba nya Maxixe Velha',
       historicalNote:
-        'Celebração da cultura Bitonga, da beleza da Marginal de Maxixe e da ligação diária entre Maxixe e Inhambane.',
-      plateCaption: 'Maxixe namuhla ngu ligamba nya nyanza — Marginal, mabava nya mala ni Inhambane mwaa.',
+        'A memória oral lembra os primeiros moradores, pescadores e palmares de Maxixe Velha frente a Inhambane.',
+      plateCaption: 'Muthani nya Maxixe Velha: midzi, miri nya kokonati ni mabava ligamba nya nyanza.',
       narration: [
         {
-          text: 'Wamuhile Maxixe! Ligamba nya Marginal, miri nya kokonati ni mati nya Inhambane makubeka ngu dzambu.',
+          text: 'Ligo nya nyanza, hansi nya miri nya kokonati, kuakhilwe midzi nya Maxixe Velha.',
+        },
+        {
+          text: 'Vathu va makhaleni vafulile mala, varima masimu ni gutsimbila dzindzila nya misava.',
+        },
+        {
+          text: 'Kwa mandziku yothe, mabava makutsimbila mati makurisa mala ni kokonati kwa Inhambane.',
+        },
+        {
+          text: 'Vathu veyi vatirile ngu wuthombi, vagira makhaleni nya cidadi nya Maxixe.',
+        },
+      ],
+    },
+    8: {
+      shortTitle: 'Tshikofa & Travessia',
+      title: 'Vathu va Makhaleni ni Travessia',
+      eraLabel: 'Início do Séc. XX',
+      locationLabel: 'Cais ni Tshikofa nya Maxixe',
+      historicalNote:
+        'Maxixe cresceu como ponto vital de travessia, mercado e encontro entre terra e mar.',
+      plateCaption: 'Cais nya muti ni ribye, mabava ni tshikofa nya ligamba nya Maxixe.',
+      narration: [
+        {
+          text: 'Laha dzindzila dzahlangana ni mati, Maxixe yikule yiva mbilu nya tshikofa ni vathu.',
+        },
+        {
+          text: 'Cais nya muti ni ribye yawukelile mabava nya vathu, mala, kaju ni zisaka.',
+        },
+        {
+          text: 'Vathu vangu ni vatirisi vaakhile tshikofa nya tshilombe hansi nya miri nya kokonati.',
+        },
+        {
+          text: 'Magamba mambiri, nyanza yimwe: Maxixe ni Inhambane zahlangana ngu dzambu dzothe.',
+        },
+      ],
+    },
+    9: {
+      shortTitle: 'Independência',
+      title: 'Independência (1975)',
+      eraLabel: '25 nya Junho 1975',
+      locationLabel: 'Maxixe & Inhambane',
+      historicalNote:
+        'Moçambique proclamou a independência a 25 de Junho de 1975 — dia de liberdade, unidade e esperança.',
+      plateCaption: 'Vathu nya Moçambique vakutsaka ngu Independência 1975 ligamba nya nyanza.',
+      narration: [
+        {
+          text: 'Ngu 25 nya Junho 1975, Moçambique yiwana Independência — liberdadi ni wumunhu!',
+        },
+        {
+          text: 'Vakulu, vamama ni vana va Inhambane vahlangana vakutsaka hansi nya dzambu.',
+        },
+        {
+          text: 'Zikola zikule, midzi yagira wubumo — vathu vatira cidadi cavo ngu mbilu yimwe.',
+        },
+        {
+          text: 'Ngu wuhanya nya Nyanza Índico, Maxixe yiranga gutira cidadi nya mandziku.',
+        },
+      ],
+    },
+    10: {
+      shortTitle: 'Cidadi Namuhla',
+      title: 'Cidadi nya Namuhla & EN1',
+      eraLabel: 'Séc. XX – Namuhla',
+      locationLabel: 'Maxixe · EN1',
+      historicalNote:
+        'Maxixe cresceu ao longo do corredor EN1 até se tornar a maior cidade comercial da província.',
+      plateCaption: 'Gucica nya Maxixe guya cidadi nya tshikofa ni EN1.',
+      narration: [
+        {
+          text: 'Ngu tempu, dzindzila dzahunduka dzirua dzikulu dzihlanganyisa EN1.',
+        },
+        {
+          text: 'Cais yikula, tshikofa, zikola ni zibedela zikhile cidadi nya wubumo.',
+        },
+        {
+          text: 'Dzifamilia dza Inhambane dzafika Maxixe — yiva cidadi tshikulu nya nyakuvama.',
+        },
+        {
+          text: 'Laha Maxixe Velha yitsamile, cidadi nya namuhla yibeka ni historia yayo.',
+        },
+      ],
+    },
+    11: {
+      shortTitle: 'Marginal & Nyanza',
+      title: 'Marginal, Tshikofa & Nyanza',
+      eraLabel: 'Namuhla',
+      locationLabel: 'Marginal nya Maxixe',
+      historicalNote:
+        'Celebração da vida diária na Marginal de Maxixe, nos mercados e na travessia da Baía de Inhambane.',
+      plateCaption: 'Maxixe namuhla ngu ligamba nya nyanza — Marginal, mabava ni Inhambane.',
+      narration: [
+        {
+          text: 'Wamuhile Maxixe! Ligamba nya Marginal, miri nya kokonati ni mati makubeka ngu dzambu.',
           contextNote: 'Gitonga · Wamuhile = Olá / Bom dia (saudação tradicional).',
         },
         {
-          text: 'Tshikofa nya tshilombe, dzirua ni vathu vangu vatirisa ni wuthombi ni wutshama nya cidadi.',
+          text: 'Tshikofa nya tshilombe, mala ni vathu vangu vatirisa ngu wuthombi ni wutshama.',
         },
         {
-          text: 'Kuhuma makhaleni nya vathu guya mabava makuhlanganyisa Maxixe ni Inhambane — historia yeyi yibeka guya mandziku!',
+          text: 'Mabava makuhlanganyisa Maxixe ni Inhambane ngu dzambu dzothe — cidadi zimbiri, mbilu yimwe.',
+        },
+        {
+          text: 'Vana, vafambi ni vakulu vasengisa ligamba leli — mbilu nya wuhanya nya Inhambane.',
+        },
+      ],
+    },
+    12: {
+      shortTitle: 'Mandziku',
+      title: 'Maxixe: Cidadi nya Mandziku',
+      eraLabel: 'Mandziku',
+      locationLabel: 'Maxixe nya Mandziku',
+      historicalNote:
+        'Visão sustentável da futura Maxixe unindo natureza, arquitetura costeira, juventude e inovação.',
+      plateCaption: 'Maxixe nya mandziku ngu dzambu — zinyumba nya guhanya, Marginal ni mabava.',
+      narration: [
+        {
+          text: 'Guya mandziku, Maxixe yikhila cidadi yirefesa nyanza, miri ni mheho nya ligamba.',
+        },
+        {
+          text: 'Vana va zikola ni vatirisi valandzela wutivi nya vakulu vakugira maribye, ntsimbo ni mabava.',
+        },
+        {
+          text: 'Tshikofa, madziva ni mabava makulilela wuthombi nya Inhambane kwa dzitukulwana.',
+        },
+        {
+          text: 'Kuhuma makhaleni nya vathu guya mandziku — yeyi i Maxixe, nguvu ni wuhanya nya Moçambique!',
         },
       ],
     },
