@@ -10,11 +10,110 @@ export interface NarrationCueItem {
   text: string;
 }
 
+export interface PlayCueOptions {
+  allowBrowserSpeech?: boolean;
+}
+
+const MALE_VOICE_HINTS = [
+  'duarte',
+  'antônio',
+  'antonio',
+  'tiago',
+  'daniel',
+  'felipe',
+  'lucas',
+  'ricardo',
+  'paulo',
+  'carlos',
+  'jorge',
+  'mateus',
+  'david',
+  'mark',
+  'george',
+  'james',
+  'oliver',
+  'guy',
+  'male',
+  'christopher',
+  'eric',
+];
+
+const FEMALE_VOICE_HINTS = [
+  'raquel',
+  'fernanda',
+  'francisca',
+  'luciana',
+  'joana',
+  'catarina',
+  'inês',
+  'ines',
+  'maria',
+  'camila',
+  'vitória',
+  'vitoria',
+  'leticia',
+  'samantha',
+  'karen',
+  'moira',
+  'tessa',
+  'aria',
+  'jenny',
+  'zira',
+  'female',
+];
+
+function scoreVoice(v: SpeechSynthesisVoice, lang: LanguageCode, preferred: NarratorVoice): number {
+  const vl = (v.lang || '').toLowerCase();
+  const vn = (v.name || '').toLowerCase();
+
+  let score = 0;
+  if (lang === 'en') {
+    if (vl === 'en-gb' || vl === 'en-us') score += 40;
+    else if (vl.startsWith('en-')) score += 30;
+    else return -1;
+  } else {
+    // Both Portuguese and Gitonga (Mozambique) sound most natural with pt-PT, then pt-BR
+    if (vl === 'pt-pt') score += 50;
+    else if (vl === 'pt-br') score += 42;
+    else if (vl.startsWith('pt')) score += 35;
+    else return -1;
+  }
+
+  if (vn.includes('natural') || vn.includes('neural') || vn.includes('online')) score += 25;
+  if (vn.includes('google') || vn.includes('microsoft') || vn.includes('apple')) score += 12;
+
+  const hints = preferred === 'Charon' ? MALE_VOICE_HINTS : FEMALE_VOICE_HINTS;
+  if (hints.some((h) => vn.includes(h))) score += 18;
+
+  return score;
+}
+
+function pickBestSpeechVoice(lang: LanguageCode, preferred: NarratorVoice): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return null;
+
+  let best: SpeechSynthesisVoice | null = null;
+  let bestScore = -1;
+  for (const v of voices) {
+    const s = scoreVoice(v, lang, preferred);
+    if (s > bestScore) {
+      bestScore = s;
+      best = v;
+    }
+  }
+  return best;
+}
+
 /**
- * Fetches, caches, prefetches, and plays studio-quality documentary voice narration
- * via `/api/tts` (server-side Gemini TTS). Audio plays directly through
- * DocumentaryAudioEngine's shared Web Audio graph so music ducks smoothly and
- * exported MP4/WebM videos automatically capture the narrator's voice.
+ * Fetches, caches, prefetches, and plays documentary voice narration.
+ * - Uses `/api/tts` (server-side Gemini TTS) when reachable and within quota so
+ *   both live playback and exported MP4/WebM videos receive studio WAV narration.
+ * - Automatically and seamlessly falls back to the browser's built-in Web Speech
+ *   narrator if `/api/tts` is unavailable (e.g. HTTP 404 on static preview hosts,
+ *   HTTP 429 free-tier daily quota, or HTTP 503), remembering the fallback for
+ *   the session so narration flows smoothly from Chapter 1 to Chapter 7 with zero
+ *   errors or jarring mid-chapter interruptions.
  */
 export class NarrationPlayer {
   private bufferCache = new Map<string, AudioBuffer>();
@@ -22,14 +121,52 @@ export class NarrationPlayer {
   private inFlight = new Map<string, Promise<ArrayBuffer>>();
   private activeToken = 0;
   private lastPlayedKey: string | null = null;
-  private statusCallback: ((state: 'idle' | 'loading' | 'speaking' | 'error', msg?: string) => void) | null = null;
+  private cloudUnavailable = false;
+  private cloudProbeDone = false;
+  private statusCallback:
+    | ((state: 'idle' | 'loading' | 'speaking' | 'error', msg?: string) => void)
+    | null = null;
 
-  public onStatus(cb: (state: 'idle' | 'loading' | 'speaking' | 'error', msg?: string) => void): void {
+  constructor() {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      // Warm up voice list in Chromium/Safari
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.addEventListener?.('voiceschanged', () => {
+        window.speechSynthesis.getVoices();
+      });
+    }
+  }
+
+  public onStatus(
+    cb: (state: 'idle' | 'loading' | 'speaking' | 'error', msg?: string) => void,
+  ): void {
     this.statusCallback = cb;
   }
 
   private cacheKey(lang: LanguageCode, voice: NarratorVoice, text: string): string {
     return `${lang}::${voice}::${text}`;
+  }
+
+  private async ensureCloudProbed(): Promise<boolean> {
+    if (this.cloudUnavailable) return false;
+    if (this.cloudProbeDone) return !this.cloudUnavailable;
+    this.cloudProbeDone = true;
+    try {
+      const res = await fetch('/api/tts/health', { method: 'GET' });
+      if (!res.ok) {
+        this.cloudUnavailable = true;
+        return false;
+      }
+      const data = (await res.json()) as { configured?: boolean };
+      if (!data.configured) {
+        this.cloudUnavailable = true;
+        return false;
+      }
+      return true;
+    } catch {
+      this.cloudUnavailable = true;
+      return false;
+    }
   }
 
   public async fetchRawWav(
@@ -41,6 +178,10 @@ export class NarrationPlayer {
     const cached = this.rawCache.get(key);
     if (cached) return cached;
 
+    if (this.cloudUnavailable) {
+      throw new Error('CLOUD_TTS_UNAVAILABLE');
+    }
+
     const existing = this.inFlight.get(key);
     if (existing) return existing;
 
@@ -51,6 +192,10 @@ export class NarrationPlayer {
     })
       .then(async (res) => {
         if (!res.ok) {
+          // Remember persistent unavailability (static host 404, quota 429, missing key 503)
+          if (res.status === 404 || res.status === 429 || res.status === 503 || res.status === 403) {
+            this.cloudUnavailable = true;
+          }
           let errText = `Narration failed (${res.status})`;
           try {
             const json = (await res.json()) as { error?: string };
@@ -90,6 +235,59 @@ export class NarrationPlayer {
     return decoded;
   }
 
+  private speakWithBrowser(
+    audioEngine: DocumentaryAudioEngine,
+    text: string,
+    lang: LanguageCode,
+    voice: NarratorVoice,
+    token: number,
+  ): boolean {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return false;
+    }
+
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const selectedVoice = pickBestSpeechVoice(lang, voice);
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+        utterance.lang = selectedVoice.lang;
+      } else {
+        utterance.lang = lang === 'en' ? 'en-US' : 'pt-PT';
+      }
+
+      // Calm, dignified documentary pacing
+      utterance.rate = lang === 'gto' ? 0.88 : 0.94;
+      utterance.pitch = voice === 'Charon' ? 0.94 : 1.02;
+      utterance.volume = 1.0;
+
+      utterance.onstart = () => {
+        if (token !== this.activeToken) return;
+        audioEngine.setMusicDucking(true);
+        this.statusCallback?.('speaking');
+      };
+      utterance.onend = () => {
+        if (token !== this.activeToken) return;
+        audioEngine.setMusicDucking(false);
+        this.statusCallback?.('idle');
+      };
+      utterance.onerror = () => {
+        if (token !== this.activeToken) return;
+        audioEngine.setMusicDucking(false);
+        this.statusCallback?.('idle');
+      };
+
+      audioEngine.setMusicDucking(true);
+      this.statusCallback?.('speaking');
+      window.speechSynthesis.speak(utterance);
+      return true;
+    } catch {
+      audioEngine.setMusicDucking(false);
+      return false;
+    }
+  }
+
   public getNextCue(chapterId: number, cueIndex: number, lang: LanguageCode): NarrationCueItem | null {
     const chIdx = DOCUMENTARY_CHAPTERS.findIndex((c) => c.id === chapterId);
     if (chIdx < 0) return null;
@@ -108,19 +306,21 @@ export class NarrationPlayer {
   }
 
   public prefetch(text: string, lang: LanguageCode, voice: NarratorVoice): void {
+    if (this.cloudUnavailable) return;
     const key = this.cacheKey(lang, voice, text);
     if (this.rawCache.has(key) || this.inFlight.has(key)) return;
     void this.fetchRawWav(text, lang, voice).catch(() => {
-      // Silent prefetch miss; real errors surface when playing
+      // Automatically switches to browser speech narrator on persistent unavailability
     });
   }
 
   public prefetchOpening(lang: LanguageCode, voice: NarratorVoice): void {
-    const ch1 = getLocalizedChapterText(1, lang);
-    if (ch1.narration[0]) this.prefetch(ch1.narration[0].text, lang, voice);
-    if (ch1.narration[1]) this.prefetch(ch1.narration[1].text, lang, voice);
-    const ch2 = getLocalizedChapterText(2, lang);
-    if (ch2.narration[0]) this.prefetch(ch2.narration[0].text, lang, voice);
+    void this.ensureCloudProbed().then((ok) => {
+      if (!ok) return;
+      const ch1 = getLocalizedChapterText(1, lang);
+      if (ch1.narration[0]) this.prefetch(ch1.narration[0].text, lang, voice);
+      if (ch1.narration[1]) this.prefetch(ch1.narration[1].text, lang, voice);
+    });
   }
 
   public async playCue(
@@ -130,14 +330,41 @@ export class NarrationPlayer {
     text: string,
     lang: LanguageCode,
     voice: NarratorVoice,
+    opts?: PlayCueOptions,
   ): Promise<void> {
+    const allowBrowser = opts?.allowBrowserSpeech !== false;
     const cueId = `${lang}::${voice}::${chapterId}::${cueIndex}`;
     if (this.lastPlayedKey === cueId) return;
     this.lastPlayedKey = cueId;
 
     const myToken = ++this.activeToken;
+    this.stopBrowserSpeech();
     audioEngine.stopVoice();
+
+    // If cloud TTS was already detected unavailable (404/429/503), go straight
+    // to the smooth, cohesive browser narrator voice with zero delay or errors.
+    if (this.cloudUnavailable) {
+      if (allowBrowser) {
+        const started = this.speakWithBrowser(audioEngine, text, lang, voice, myToken);
+        if (!started) this.statusCallback?.('idle');
+      } else {
+        this.statusCallback?.('idle');
+      }
+      return;
+    }
+
     this.statusCallback?.('loading');
+
+    const cloudOk = await this.ensureCloudProbed();
+    if (myToken !== this.activeToken) return;
+    if (!cloudOk) {
+      if (allowBrowser) {
+        this.speakWithBrowser(audioEngine, text, lang, voice, myToken);
+      } else {
+        this.statusCallback?.('idle');
+      }
+      return;
+    }
 
     // Warm up the next cue immediately while this cue loads/speaks
     const next = this.getNextCue(chapterId, cueIndex, lang);
@@ -149,7 +376,11 @@ export class NarrationPlayer {
       const buffer = await this.getDecodedBuffer(audioEngine, text, lang, voice);
       if (myToken !== this.activeToken) return;
       if (!buffer) {
-        this.statusCallback?.('error', 'Could not decode narration audio.');
+        if (allowBrowser) {
+          this.speakWithBrowser(audioEngine, text, lang, voice, myToken);
+        } else {
+          this.statusCallback?.('idle');
+        }
         return;
       }
 
@@ -159,16 +390,33 @@ export class NarrationPlayer {
           this.statusCallback?.('idle');
         }
       });
-    } catch (err) {
+    } catch {
       if (myToken !== this.activeToken) return;
-      const message = err instanceof Error ? err.message : 'Unable to generate narration voice.';
-      this.statusCallback?.('error', message);
+      if (allowBrowser) {
+        const started = this.speakWithBrowser(audioEngine, text, lang, voice, myToken);
+        if (!started) {
+          this.statusCallback?.('idle');
+        }
+      } else {
+        this.statusCallback?.('idle');
+      }
+    }
+  }
+
+  private stopBrowserSpeech(): void {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore cancel errors
+      }
     }
   }
 
   public resetPlayback(audioEngine: DocumentaryAudioEngine | null): void {
     this.activeToken++;
     this.lastPlayedKey = null;
+    this.stopBrowserSpeech();
     audioEngine?.stopVoice();
     this.statusCallback?.('idle');
   }
@@ -177,7 +425,11 @@ export class NarrationPlayer {
     this.lastPlayedKey = null;
   }
 
-  public getDecodedIfCached(text: string, lang: LanguageCode, voice: NarratorVoice): AudioBuffer | undefined {
+  public getDecodedIfCached(
+    text: string,
+    lang: LanguageCode,
+    voice: NarratorVoice,
+  ): AudioBuffer | undefined {
     return this.bufferCache.get(this.cacheKey(lang, voice, text));
   }
 }

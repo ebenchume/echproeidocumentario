@@ -355,6 +355,7 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
               cueText,
               opts.language,
               opts.voice,
+              { allowBrowserSpeech: false },
             );
           }
 

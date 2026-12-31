@@ -113,6 +113,13 @@ async function startServer(): Promise<void> {
   const app = express();
   app.use(express.json({ limit: '16kb' }));
 
+  app.get('/api/tts/health', (_req, res) => {
+    res.json({
+      ok: true,
+      configured: Boolean(process.env.GEMINI_API_KEY),
+    });
+  });
+
   app.post('/api/tts', async (req, res) => {
     try {
       if (!process.env.GEMINI_API_KEY) {
