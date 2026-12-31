@@ -49,7 +49,7 @@ export default function App() {
   const [showCaptions, setShowCaptions] = useState(true);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState(0.72);
+  const [volume, setVolume] = useState(0.9);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [narratorVoice, setNarratorVoice] = useState<NarratorVoice>('Charon');
   const [narrationError, setNarrationError] = useState<string | null>(null);

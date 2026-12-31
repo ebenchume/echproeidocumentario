@@ -125,7 +125,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     watchScene3D: 'Ver Cena no Documentário',
     exportModalTitle: 'Exportar Filme Completo',
     exportModalSubtitle:
-      'Gera um único vídeo reproduzível com os 12 capítulos, movimentos de câmera, raios de luz dourada, legendas e trilha sonora.',
+      'Gera um único vídeo reproduzível com os 12 capítulos, movimentos de câmera, raios de luz dourada, legendas e narração.',
     durationLabel: 'Duração',
     highlightReelLabel: 'Resumo Cinematográfico',
     shortFilmLabel: 'Edição Curta',
@@ -184,7 +184,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     watchScene3D: 'Watch Scene in Documentary',
     exportModalTitle: 'Export Full Film',
     exportModalSubtitle:
-      'Renders a single playable video with all 12 chapters, animated camera moves, light rays, subtitles, and soundtrack.',
+      'Renders a single playable video with all 12 chapters, animated camera moves, light rays, subtitles, and voice narration.',
     durationLabel: 'Duration',
     highlightReelLabel: 'Highlight Reel',
     shortFilmLabel: 'Short Cut',
@@ -242,7 +242,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     closeButton: 'Fala',
     watchScene3D: 'Wona Sikhatulo',
     exportModalTitle: 'Huma Filmi Yotlhe',
-    exportModalSubtitle: 'Gira vídeo yimwe yotlhe ni zikhatulo 12, mpfumo nya nyanza ni timbila, lidimi ni zifoto.',
+    exportModalSubtitle: 'Gira vídeo yimwe yotlhe ni zikhatulo 12, lilimi nya munhu woganelisa (narração), lidimi ni zifoto.',
     durationLabel: 'Tempu',
     highlightReelLabel: 'Resumo nya Vídeo',
     shortFilmLabel: 'Filmi nya Mpfumu',

@@ -280,6 +280,11 @@ export class NarrationPlayer {
 
       audioEngine.setMusicDucking(true);
       this.statusCallback?.('speaking');
+      try {
+        window.speechSynthesis.resume();
+      } catch {
+        // Ignore resume errors on browsers that don't require it
+      }
       window.speechSynthesis.speak(utterance);
       return true;
     } catch {
