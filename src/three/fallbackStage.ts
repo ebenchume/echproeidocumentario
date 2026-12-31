@@ -164,6 +164,30 @@ export const CHAPTER_MOTION: Record<number, KenBurnsSpec> = {
     rayColor: 'rgba(255, 216, 142, 0.11)',
     hasBirds: true,
   },
+  13: {
+    plate: '/src/assets/images/ch13_healer_night_chambone_1798704392095.jpg',
+    fromScale: 1.03,
+    toScale: 1.14,
+    fromX: -1.6,
+    toX: 1.8,
+    fromY: 0.8,
+    toY: -0.9,
+    tint: 'rgba(232, 134, 58, 0.12)',
+    rayColor: 'rgba(255, 174, 92, 0.045)',
+    hasBirds: false,
+  },
+  14: {
+    plate: '/src/assets/images/ch14_dawn_departure_maxixe_1798704392738.jpg',
+    fromScale: 1.05,
+    toScale: 1.16,
+    fromX: 1.4,
+    toX: -1.6,
+    fromY: -0.6,
+    toY: 0.8,
+    tint: 'rgba(156, 176, 198, 0.12)',
+    rayColor: 'rgba(220, 224, 232, 0.055)',
+    hasBirds: true,
+  },
 };
 
 export function easeInOut(t: number): number {
@@ -528,7 +552,7 @@ export function drawAtmosphericOverlays(
   const isWaterChapter = [2, 4, 5, 6, 7, 8, 10, 11, 12].includes(chapterId);
   const isWildlifeChapter = [1, 2, 3, 4, 7].includes(chapterId);
   const isBusyCity = [10, 11, 12].includes(chapterId);
-  const isFireChapter = [1, 3, 4].includes(chapterId);
+  const isFireChapter = [1, 3, 4, 13].includes(chapterId);
   const hasPeopleScene = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12].includes(chapterId);
 
   // Subtle drifting layered golden-hour cloud wisps near upper sky

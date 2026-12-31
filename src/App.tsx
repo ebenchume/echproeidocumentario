@@ -447,9 +447,9 @@ export default function App() {
               {t.heroSubtitle}
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[#cfc6b6] font-mono-tabular">
-              <span>10:00</span>
+              <span>{formatTimecode(TOTAL_DURATION_SECONDS)}</span>
               <span className="text-white/30" aria-hidden="true">·</span>
-              <span>12 {t.chaptersWord}</span>
+              <span>{DOCUMENTARY_CHAPTERS.length} {t.chaptersWord}</span>
               <span className="text-white/30" aria-hidden="true">·</span>
               <span>16:9</span>
               <span className="text-white/30" aria-hidden="true">·</span>

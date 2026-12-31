@@ -372,19 +372,31 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
           }
 
           ctx.save();
-          const bGrad = ctx.createLinearGradient(0, height * 0.78, 0, height);
-          bGrad.addColorStop(0, 'rgba(6,8,12,0)');
-          bGrad.addColorStop(1, 'rgba(6,8,12,0.78)');
-          ctx.fillStyle = bGrad;
-          ctx.fillRect(0, height * 0.78, width, height * 0.22);
-
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#f8f3ea';
-          const fontSize = Math.round(height * 0.029);
+          let fontSize = Math.round(height * 0.028);
           ctx.font = `500 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
-          const lines = wrapText(ctx, cueText, width * 0.74);
-          const lineH = fontSize * 1.38;
-          const startY = height * 0.905 - ((lines.length - 1) * lineH) / 2;
+          let lines = wrapText(ctx, cueText, width * 0.78);
+          if (lines.length > 4) {
+            fontSize = Math.round(height * 0.022);
+            ctx.font = `500 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+            lines = wrapText(ctx, cueText, width * 0.84);
+          } else if (lines.length > 3) {
+            fontSize = Math.round(height * 0.025);
+            ctx.font = `500 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+            lines = wrapText(ctx, cueText, width * 0.82);
+          }
+          const lineH = fontSize * 1.36;
+          const totalBlockH = lines.length * lineH;
+          const scrimTop = Math.min(height * 0.74, height - totalBlockH - height * 0.12);
+          const bGrad = ctx.createLinearGradient(0, scrimTop, 0, height);
+          bGrad.addColorStop(0, 'rgba(6,8,12,0)');
+          bGrad.addColorStop(1, 'rgba(6,8,12,0.84)');
+          ctx.fillStyle = bGrad;
+          ctx.fillRect(0, scrimTop, width, height - scrimTop);
+
+          ctx.fillStyle = '#f8f3ea';
+          const bottomPad = height * 0.055;
+          const startY = height - bottomPad - (lines.length - 1) * lineH;
           lines.forEach((line, idx) => {
             ctx.fillText(line, width / 2, startY + idx * lineH);
           });

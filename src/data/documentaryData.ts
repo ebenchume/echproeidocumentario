@@ -1,4 +1,4 @@
-export const TOTAL_DURATION_SECONDS = 600; // 10:00 full-length documentary
+export const TOTAL_DURATION_SECONDS = 963; // 10:00 documentary + 06:03 personal continuation (16:03 total)
 
 export interface NarrationCue {
   startOffset: number;
@@ -771,6 +771,153 @@ export const DOCUMENTARY_CHAPTERS: DocumentaryChapter[] = [
         startOffset: 37.4,
         endOffset: 48.6,
         text: 'From the first human footprints to the glowing city of tomorrow—this is Maxixe, a timeless beacon of heritage, resilience, and hope for Mozambique.',
+      },
+    ],
+  },
+  {
+    id: 13,
+    slug: 'noite-do-curandeiro',
+    shortTitle: 'O Curandeiro',
+    title: 'A Noite do Curandeiro (Parte I)',
+    eraLabel: 'Agosto de 2012 · História Pessoal',
+    startTime: 600,
+    endTime: 745,
+    locationLabel: 'Missão Chambone · Maxixe',
+    historicalNote:
+      'Continuação pessoal em primeira pessoa: a despedida em casa dos pais na Missão Chambone, antes da partida de Maxixe rumo a Chimoio.',
+    plateImage: '/src/assets/images/ch13_healer_night_chambone_1798704392095.jpg',
+    plateCaption:
+      'Noite na Missão Chambone, Maxixe: braseiro aceso, búzios e plantas tradicionais sob o céu estrelado da costa.',
+    camera: {
+      start: { pos: [-38, 12.5, 22], target: [-26, 4.2, -8], fov: 44 },
+      mid: { pos: [-28, 9.2, 8], target: [-24, 3.8, -14], fov: 41 },
+      end: { pos: [-18, 11.0, -10], target: [8, 3.6, -4], fov: 43 },
+    },
+    lighting: {
+      sunElevationDeg: 2.5,
+      sunAzimuthDeg: 292,
+      sunColor: '#9fb4e0',
+      sunIntensity: 0.72,
+      hemiSky: '#243558',
+      hemiGround: '#3d281b',
+      hemiIntensity: 0.52,
+      skyTop: '#070f21',
+      skyHorizon: '#1c2b48',
+      skyGlow: '#d98a42',
+      fogColor: '#131d32',
+      fogDensity: 0.0042,
+      exposure: 0.96,
+      waterDeep: '#061524',
+      waterShallow: '#133146',
+      waterGlint: '#e8a25d',
+    },
+    narration: [
+      {
+        startOffset: 1.5,
+        endOffset: 30.5,
+        text: 'The Night of the Healer. For years I lived in Chimoio, in Manica Province. I went there because I moved cities with a broken heart. It was in August 2012 that I decided to leave Maxixe to heal a heart shattered into tiny grains of dust.',
+        contextNote: 'Personal Story · Part II Continuation · Missão Chambone, Maxixe',
+      },
+      {
+        startOffset: 31.2,
+        endOffset: 49.2,
+        text: 'I told my parents I was traveling that week. I was weak both physically and emotionally, yet I needed to leave. My parents did not view it kindly, because I was so fragile.',
+      },
+      {
+        startOffset: 50.0,
+        endOffset: 68.5,
+        text: 'Because of that, and because we are Africans—and in Africa one does not travel without bidding farewell to the land of one’s birth—a traditional healer was called to our home in Missão Chambone.',
+      },
+      {
+        startOffset: 69.2,
+        endOffset: 97.2,
+        text: 'The healer arrived at night, put on his tools as is customary here, consulted the cowrie shells, and detected that I suffered from an illness caused by love—for a woman—and that I needed a cleansing bath before traveling, or it could cost me my life.',
+      },
+      {
+        startOffset: 98.0,
+        endOffset: 126.0,
+        text: 'He explained the procedures and I could not refuse, for these traditions are followed strictly here. A spirit from central Mozambique called Mandau was invoked, came to scent me, and drew out harmful souls that fed my illness and made me want to give up on life.',
+      },
+      {
+        startOffset: 126.8,
+        endOffset: 143.5,
+        text: 'As the night deepened, amid many spirits, a male spirit was captured who claimed to be the husband of my ex-girlfriend at the time. The spirit introduced himself to me with a greeting.',
+      },
+    ],
+  },
+  {
+    id: 14,
+    slug: 'o-pacto-e-a-partida',
+    shortTitle: 'A Partida',
+    title: 'O Pacto da Madrugada e a Partida (Parte II)',
+    eraLabel: 'Madrugada · Maxixe',
+    startTime: 745,
+    endTime: 963,
+    locationLabel: 'Maxixe · Baía de Inhambane',
+    historicalNote:
+      'Desfecho do relato pessoal “A noite do curandeiro”: o acordo da 1:00 da madrugada, o alívio ao amanhecer e a partida às 5:00 horas com destino a Chimoio.',
+    plateImage: '/src/assets/images/ch14_dawn_departure_maxixe_1798704392738.jpg',
+    plateCaption:
+      'Amanhecer ameno, húmido e nublado em Maxixe: malas prontas na varanda e o aparelho de som portátil antes da viagem.',
+    camera: {
+      start: { pos: [16, 13.5, 44], target: [-20, 4.0, 2], fov: 44 },
+      mid: { pos: [28, 18.0, 22], target: [-18, 3.6, -12], fov: 43 },
+      end: { pos: [-10, 28.0, 48], target: [42, 4.0, -6], fov: 46 },
+    },
+    lighting: {
+      sunElevationDeg: 7,
+      sunAzimuthDeg: 102,
+      sunColor: '#d9d5cc',
+      sunIntensity: 1.95,
+      hemiSky: '#7d8fa4',
+      hemiGround: '#4a4e52',
+      hemiIntensity: 0.86,
+      skyTop: '#3e4f66',
+      skyHorizon: '#9eaab5',
+      skyGlow: '#e8d4b4',
+      fogColor: '#8d99a4',
+      fogDensity: 0.0048,
+      exposure: 1.04,
+      waterDeep: '#223b4a',
+      waterShallow: '#486c75',
+      waterGlint: '#d8ccb8',
+    },
+    narration: [
+      {
+        startOffset: 1.5,
+        endOffset: 18.5,
+        text: 'He asked me a question: “Do you know that you are dating my wife?” Astonished and naive, I could not answer—I was dating a living person, how could I possibly know that?!',
+        contextNote: 'Personal Story · Continuation · 01:00 AM',
+      },
+      {
+        startOffset: 19.2,
+        endOffset: 56.2,
+        text: 'Then the spirit explained: “That fine lady you are seeing is my wife. Her father offered her to me because he wanted protection and respect at work. I, the spirit, will never leave her, yet I propose an agreement.” I could marry her, provided I built a little house beside our marital bed so the spirit could share the same room with us.',
+      },
+      {
+        startOffset: 57.0,
+        endOffset: 83.0,
+        text: 'The spirit asked if I agreed. Amid uncertainty and pain of soul and spirit, I accepted. The condition was to offer a 20 meticais note so he would protect me on my journey and during my new life in Chimoio.',
+      },
+      {
+        startOffset: 83.8,
+        endOffset: 112.8,
+        text: 'Trembling with fear and fatigue, I pulled out the 20 meticais note around 1:00 in the morning. The spirit had it burned, mixed the ash with pieces of traditional medicine, and had me eat it. I ate it; it tasted of salt and ashes.',
+      },
+      {
+        startOffset: 113.6,
+        endOffset: 136.6,
+        text: 'Blade incisions followed, then steam treatment with medicinal leaves and chicken droppings blended with healing herbs. In the end, it brought a wave of relief that reopened both my emotional appetite and my stomach’s hunger, which love had sealed shut.',
+      },
+      {
+        startOffset: 137.4,
+        endOffset: 175.4,
+        text: 'I received a plastic bottle containing Johnson’s oil with roots for good fortune and protection from ill spirits. The spirit promised to guard my entire journey until I returned to marry our wife M*lda and build the small house beside the bed. He added that even after months of silence, she would dream of me that night and call me the next day.',
+      },
+      {
+        startOffset: 176.2,
+        endOffset: 215.2,
+        text: 'I went to sleep very late and woke up at 5:00 AM. I showered, cannot recall eating anything, took my bags and my strange-brand Chinese stereo that was good for its time. On August 11, 2026, the weather in Maxixe was mild, humid, and cloudy, with highs around 22 to 25 °C and lows between 17 and 20 °C.',
       },
     ],
   },

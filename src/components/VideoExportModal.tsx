@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { formatTimecode, TOTAL_DURATION_SECONDS } from '../data/documentaryData';
 import { Download, Film, Square, X } from 'lucide-react';
 import type { DocumentaryAudioEngine } from '../audio/audioEngine';
 import type { NarrationPlayer, NarratorVoice } from '../audio/narrationPlayer';
-import { formatTimecode } from '../data/documentaryData';
 import {
   LANGUAGE_OPTIONS,
   UI_STRINGS,
@@ -43,7 +43,7 @@ export function VideoExportModal({
   const [status, setStatus] = useState<'idle' | 'recording' | 'done' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
   const [elapsedSec, setElapsedSec] = useState(0);
-  const [totalSec, setTotalSec] = useState(600);
+  const [totalSec, setTotalSec] = useState(TOTAL_DURATION_SECONDS);
   const [chapterTitle, setChapterTitle] = useState('');
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoExt, setVideoExt] = useState('webm');
@@ -85,7 +85,7 @@ export function VideoExportModal({
     setStatus('recording');
     setProgress(0);
     setElapsedSec(0);
-    setTotalSec(mode === 'reel' ? 60 : mode === 'short' ? 180 : 600);
+    setTotalSec(mode === 'reel' ? 60 : mode === 'short' ? 180 : TOTAL_DURATION_SECONDS);
 
     const handle = startDocumentaryVideoExport({
       mode,
@@ -246,7 +246,7 @@ export function VideoExportModal({
                     }`}
                   >
                     <span className="font-medium">{t.fullDocumentaryLabel}</span>
-                    <span className="font-mono-tabular text-[#d99b43]">10:00</span>
+                    <span className="font-mono-tabular text-[#d99b43]">{formatTimecode(TOTAL_DURATION_SECONDS)}</span>
                   </button>
                   <button
                     type="button"

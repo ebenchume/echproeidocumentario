@@ -95,7 +95,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     heroTitle: 'Maxixe',
     heroSubtitle: 'Das Origens da Humanidade à Cidade do Futuro',
     chaptersWord: 'Capítulos',
-    exportLabel: 'Filme Completo · 10:00',
+    exportLabel: 'Filme Completo · 16:03',
     playDocumentary: 'Assistir Documentário',
     exportVideo: 'Exportar Vídeo',
     referencePlates: 'Pranchas de Referência',
@@ -120,12 +120,12 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     contextLostBody: 'O modo 3D foi pausado pelo navegador. Ainda pode explorar as pranchas visuais do documentário.',
     openPlatesButton: 'Abrir Pranchas',
     platesGalleryTitle: 'Pranchas de Referência',
-    platesGallerySubtitle: 'Quadros fotorrealistas que acompanham os 12 capítulos do documentário',
+    platesGallerySubtitle: 'Quadros fotorrealistas que acompanham os 14 capítulos (documentário e história pessoal)',
     closeButton: 'Fechar',
     watchScene3D: 'Ver Cena no Documentário',
     exportModalTitle: 'Exportar Filme Completo',
     exportModalSubtitle:
-      'Gera um único vídeo reproduzível com os 12 capítulos, movimentos de câmera, raios de luz dourada, legendas e narração.',
+      'Gera um único vídeo reproduzível com os 14 capítulos, movimentos de câmera, raios de luz dourada, legendas e narração.',
     durationLabel: 'Duração',
     highlightReelLabel: 'Resumo Cinematográfico',
     shortFilmLabel: 'Edição Curta',
@@ -154,7 +154,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     heroTitle: 'Maxixe',
     heroSubtitle: 'From the Origins of Humanity to the City of the Future',
     chaptersWord: 'Chapters',
-    exportLabel: 'Full Film · 10:00',
+    exportLabel: 'Full Film · 16:03',
     playDocumentary: 'Play Documentary',
     exportVideo: 'Export Video',
     referencePlates: 'Reference Plates',
@@ -179,12 +179,12 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     contextLostBody: 'The 3D viewport was paused by your browser. You can still browse the documentary reference plates.',
     openPlatesButton: 'Open Reference Plates',
     platesGalleryTitle: 'Reference Plates',
-    platesGallerySubtitle: 'Photorealistic frames accompanying all 12 documentary chapters',
+    platesGallerySubtitle: 'Photorealistic frames accompanying all 14 chapters (documentary & personal story)',
     closeButton: 'Close',
     watchScene3D: 'Watch Scene in Documentary',
     exportModalTitle: 'Export Full Film',
     exportModalSubtitle:
-      'Renders a single playable video with all 12 chapters, animated camera moves, light rays, subtitles, and voice narration.',
+      'Renders a single playable video with all 14 chapters, animated camera moves, light rays, subtitles, and voice narration.',
     durationLabel: 'Duration',
     highlightReelLabel: 'Highlight Reel',
     shortFilmLabel: 'Short Cut',
@@ -213,7 +213,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     heroTitle: 'Maxixe',
     heroSubtitle: 'Kuhuma Makhaleni nya Vathu guya Cidadi nya Mandziku',
     chaptersWord: 'Zikhatulo',
-    exportLabel: 'Filmi Yotlhe · 10:00',
+    exportLabel: 'Filmi Yotlhe · 16:03',
     playDocumentary: 'Wona Filmi',
     exportVideo: 'Huma Vídeo',
     referencePlates: 'Zifoto nya Historia',
@@ -238,11 +238,11 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     contextLostBody: 'Wuna guwona zifoto nya historia nya Maxixe.',
     openPlatesButton: 'Tlhulela Zifoto',
     platesGalleryTitle: 'Zifoto nya Historia',
-    platesGallerySubtitle: 'Zifoto nya zikhatulo 12 nya Maxixe ni baía nya Inhambane',
+    platesGallerySubtitle: 'Zifoto nya zikhatulo 14 nya Maxixe ni historia pessoal',
     closeButton: 'Fala',
     watchScene3D: 'Wona Sikhatulo',
     exportModalTitle: 'Huma Filmi Yotlhe',
-    exportModalSubtitle: 'Gira vídeo yimwe yotlhe ni zikhatulo 12, lilimi nya munhu woganelisa (narração), lidimi ni zifoto.',
+    exportModalSubtitle: 'Gira vídeo yimwe yotlhe ni zikhatulo 14, lilimi nya munhu woganelisa (narração), lidimi ni zifoto.',
     durationLabel: 'Tempu',
     highlightReelLabel: 'Resumo nya Vídeo',
     shortFilmLabel: 'Filmi nya Mpfumu',
@@ -562,6 +562,71 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
         },
       ],
     },
+    13: {
+      shortTitle: 'O Curandeiro',
+      title: 'A Noite do Curandeiro (Parte I)',
+      eraLabel: 'Agosto de 2012 · História Pessoal',
+      locationLabel: 'Missão Chambone · Maxixe',
+      historicalNote:
+        'Continuação pessoal em primeira pessoa: a despedida em casa dos pais na Missão Chambone, antes da partida de Maxixe rumo a Chimoio.',
+      plateCaption:
+        'Noite na Missão Chambone, Maxixe: braseiro aceso, búzios e plantas tradicionais sob o céu estrelado da costa.',
+      narration: [
+        {
+          text: 'A noite do curandeiro. Durante anos vivi na cidade de Chimoio, na província de Manica. Fui para lá porque mudei de cidade e estava com o coração partido. Foi no mês de Agosto do ano de 2012 que decidi sair da cidade da Maxixe rumo a outra cidade, para curar o coração que estava dilacerado, em pedacinhos de pó.',
+          contextNote: 'História Pessoal · Continuação · Missão Chambone, Maxixe',
+        },
+        {
+          text: 'Avisei os meus pais de que ia viajar naquela semana… Estava debilitado física e emocionalmente, mas precisava de sair. Os meus pais não viram isso com bons olhos, pois eu estava debilitado.',
+        },
+        {
+          text: 'Por causa disso, e porque somos africanos, e em África não se viaja sem se despedir da terra que nos viu nascer, foi chamado um curandeiro a casa, na zona da Missão Chambone.',
+        },
+        {
+          text: 'O curandeiro veio de noite, vestiu as suas ferramentas, como sempre se faz por aqui, fez algumas consultas com os búzios e, naquele radar dele, detectou que eu padecia de uma enfermidade causada por amor, por amor de uma mulher, e que deveria receber um banho antes de viajar, porque podia custar-me a vida.',
+        },
+        {
+          text: 'Recebi a explicação de como seriam os procedimentos e não podia negar, porque essas orientações por cá são seguidas à risca. Foi invocado um espírito vindo da região centro de Moçambique, um tal Mandau, que veio cheirar-me e arrancou algumas almas maldosas que causavam a minha enfermidade, que me consumiam e me fizeram desistir de viver.',
+        },
+        {
+          text: 'A noite foi avançando e, no meio de muitos espíritos, foi capturado um espírito masculino que dizia ser o marido da minha ex-namorada na altura. O espírito apresentou-se a mim, saudando-me.',
+        },
+      ],
+    },
+    14: {
+      shortTitle: 'A Partida',
+      title: 'O Pacto da Madrugada e a Partida (Parte II)',
+      eraLabel: 'Madrugada · Maxixe',
+      locationLabel: 'Maxixe · Baía de Inhambane',
+      historicalNote:
+        'Desfecho do relato pessoal “A noite do curandeiro”: o acordo da 1:00 da madrugada, o alívio ao amanhecer e a partida às 5:00 horas.',
+      plateCaption:
+        'Amanhecer ameno, húmido e nublado em Maxixe: malas prontas na varanda e o aparelho de som portátil antes da viagem.',
+      narration: [
+        {
+          text: 'Fez-me uma pergunta: “Sabes que estás a namorar com a minha esposa?” Eu, todo pasmado e ingénuo, não consegui responder, porque namorava uma pessoa viva, e como iria saber disso?!',
+          contextNote: 'História Pessoal · Continuação · 1:00 da madrugada',
+        },
+        {
+          text: 'Foi então que o espírito esclareceu o seguinte: “Aquela dama boa com quem tu andas é a minha esposa. Foi-me oferecida pelo pai dela, porque ele queria protecção para ser respeitado no trabalho. Eu, o espírito, nunca irei largar a esposa, mas proponho um acordo.” E o acordo era este: eu podia casar-me com ela, mas deveria construir uma casinha ao lado da nossa cama de casados, para que o espírito partilhasse o mesmo quarto connosco.',
+        },
+        {
+          text: 'O espírito perguntou se eu concordava com a proposta; eu, no meio de incertezas e dores da alma e do espírito, aceitei o acordo. A condição era eu contribuir com uma nota de 20 meticais, para que ele me protegesse durante a viagem e durante a minha estadia na nova jornada em Chimoio.',
+        },
+        {
+          text: 'Tirei a nota de 20 meticais, trémulo de medo e de cansaço, pois o pacto entre mim e o meu rival foi já por volta da 1:00 da madrugada. O espírito levou a nota, mandou queimar os vinte meticais, misturou-os com uns pedaços de remédio tradicional e fez-me comer. Comi; aquilo tinha gosto de sal e cinzas.',
+        },
+        {
+          text: 'Seguiram-se as vacinas com lâmina, fui ao bafo com folhas e fezes de galinha, misturadas com algumas folhas de plantas medicinais e, no final, provocou-me um vómito de alívio, abriu o meu apetite emocional e o do estômago, que se tinha fechado por amor.',
+        },
+        {
+          text: 'Recebi uma garrafa plástica que continha óleo Johnson com umas raízes, para dar sorte e afastar os maus espíritos, e no final o espírito prometeu proteger-me durante toda a minha jornada, até à minha volta para casar com a nossa esposa M*lda, e construir a casinha ao lado da cama para ele ficar junto no triangulo. Lembrou-me ainda que, mesmo depois de meses sem nos falarmos, ela iria sonhar comigo naquela noite e que no dia seguinte iria ligar-me.',
+        },
+        {
+          text: 'Fui dormir bem tarde e, quando já eram 5 horas, levantei-me, fui tomar banho, não me lembro de ter comido algo, levei as minhas pastas e o meu aparelho de som chines de uma marca estranha mas, que na altura era bom para a época, no dia 11 de Agosto de 2026, o tempo na zona da Maxixe esteve ameno, húmido e nublado, com máximas de cerca de 22 a 25 °C e mínimas de 17 a 20 °C.',
+        },
+      ],
+    },
   },
   en: {
     1: {
@@ -855,6 +920,71 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
         },
       ],
     },
+    13: {
+      shortTitle: 'The Healer',
+      title: 'The Night of the Healer (Part I)',
+      eraLabel: 'August 2012 · Personal Story',
+      locationLabel: 'Missão Chambone · Maxixe',
+      historicalNote:
+        'First-person continuation: bidding farewell at the family home in Missão Chambone before departing Maxixe for Chimoio.',
+      plateCaption:
+        'Night in Missão Chambone, Maxixe: glowing clay brazier, cowrie shells, and medicinal herbs beneath the coastal stars.',
+      narration: [
+        {
+          text: 'The Night of the Healer. For years I lived in Chimoio, in Manica Province. I went there because I moved cities with a broken heart. It was in August 2012 that I decided to leave Maxixe to heal a heart shattered into tiny grains of dust.',
+          contextNote: 'Personal Story · Part II Continuation · Missão Chambone, Maxixe',
+        },
+        {
+          text: 'I told my parents I was traveling that week. I was weak both physically and emotionally, yet I needed to leave. My parents did not view it kindly, because I was so fragile.',
+        },
+        {
+          text: 'Because of that, and because we are Africans—and in Africa one does not travel without bidding farewell to the land of one’s birth—a traditional healer was called to our home in Missão Chambone.',
+        },
+        {
+          text: 'The healer arrived at night, put on his tools as is customary here, consulted the cowrie shells, and detected that I suffered from an illness caused by love—for a woman—and that I needed a cleansing bath before traveling, or it could cost me my life.',
+        },
+        {
+          text: 'He explained the procedures and I could not refuse, for these traditions are followed strictly here. A spirit from central Mozambique called Mandau was invoked, came to scent me, and drew out harmful souls that fed my illness and made me want to give up on life.',
+        },
+        {
+          text: 'As the night deepened, amid many spirits, a male spirit was captured who claimed to be the husband of my ex-girlfriend at the time. The spirit introduced himself to me with a greeting.',
+        },
+      ],
+    },
+    14: {
+      shortTitle: 'Departure',
+      title: 'The Midnight Pact & Departure (Part II)',
+      eraLabel: 'Early Dawn · Maxixe',
+      locationLabel: 'Maxixe · Inhambane Bay',
+      historicalNote:
+        'Conclusion of “The Night of the Healer”: the 1:00 AM pact, relief before dawn, and the 5:00 AM departure toward Chimoio.',
+      plateCaption:
+        'Mild, humid overcast dawn in Maxixe: packed bags and a compact portable stereo ready before departure.',
+      narration: [
+        {
+          text: 'He asked me a question: “Do you know that you are dating my wife?” Astonished and naive, I could not answer—I was dating a living person, how could I possibly know that?!',
+          contextNote: 'Personal Story · Continuation · 01:00 AM',
+        },
+        {
+          text: 'Then the spirit explained: “That fine lady you are seeing is my wife. Her father offered her to me because he wanted protection and respect at work. I, the spirit, will never leave her, yet I propose an agreement.” I could marry her, provided I built a little house beside our marital bed so the spirit could share the same room with us.',
+        },
+        {
+          text: 'The spirit asked if I agreed. Amid uncertainty and pain of soul and spirit, I accepted. The condition was to offer a 20 meticais note so he would protect me on my journey and during my new life in Chimoio.',
+        },
+        {
+          text: 'Trembling with fear and fatigue, I pulled out the 20 meticais note around 1:00 in the morning. The spirit had it burned, mixed the ash with pieces of traditional medicine, and had me eat it. I ate it; it tasted of salt and ashes.',
+        },
+        {
+          text: 'Blade incisions followed, then steam treatment with medicinal leaves and chicken droppings blended with healing herbs. In the end, it brought a wave of relief that reopened both my emotional appetite and my stomach’s hunger, which love had sealed shut.',
+        },
+        {
+          text: 'I received a plastic bottle containing Johnson’s oil with roots for good fortune and protection from ill spirits. The spirit promised to guard my entire journey until I returned to marry our wife M*lda and build the small house beside the bed. He added that even after months of silence, she would dream of me that night and call me the next day.',
+        },
+        {
+          text: 'I went to sleep very late and woke up at 5:00 AM. I showered, cannot recall eating anything, took my bags and my strange-brand Chinese stereo that was good for its time. On August 11, 2026, the weather in Maxixe was mild, humid, and cloudy, with highs around 22 to 25 °C and lows between 17 and 20 °C.',
+        },
+      ],
+    },
   },
   gto: {
     1: {
@@ -1137,6 +1267,71 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
         },
         {
           text: 'Kuhuma makhaleni nya vathu guya mandziku — yeyi i Maxixe, nguvu ni wuhanya nya Moçambique!',
+        },
+      ],
+    },
+    13: {
+      shortTitle: 'A Noite do Curandeiro',
+      title: 'A Noite do Curandeiro (Parte I)',
+      eraLabel: 'Agosto de 2012 · Historia Pessoal',
+      locationLabel: 'Missão Chambone · Maxixe',
+      historicalNote:
+        'Relato pessoal em primeira pessoa (em português): a despedida na Missão Chambone antes da partida para Chimoio.',
+      plateCaption:
+        'Nyanza ni vusiku kwa Missão Chambone, Maxixe: braseiro, búzios ni miri nya tshingulube.',
+      narration: [
+        {
+          text: 'A noite do curandeiro. Durante anos vivi na cidade de Chimoio, na província de Manica. Fui para lá porque mudei de cidade e estava com o coração partido. Foi no mês de Agosto do ano de 2012 que decidi sair da cidade da Maxixe rumo a outra cidade, para curar o coração que estava dilacerado, em pedacinhos de pó.',
+          contextNote: 'Relato pessoal preservado fielmente em português.',
+        },
+        {
+          text: 'Avisei os meus pais de que ia viajar naquela semana… Estava debilitado física e emocionalmente, mas precisava de sair. Os meus pais não viram isso com bons olhos, pois eu estava debilitado.',
+        },
+        {
+          text: 'Por causa disso, e porque somos africanos, e em África não se viaja sem se despedir da terra que nos viu nascer, foi chamado um curandeiro a casa, na zona da Missão Chambone.',
+        },
+        {
+          text: 'O curandeiro veio de noite, vestiu as suas ferramentas, como sempre se faz por aqui, fez algumas consultas com os búzios e, naquele radar dele, detectou que eu padecia de uma enfermidade causada por amor, por amor de uma mulher, e que deveria receber um banho antes de viajar, porque podia custar-me a vida.',
+        },
+        {
+          text: 'Recebi a explicação de como seriam os procedimentos e não podia negar, porque essas orientações por cá são seguidas à risca. Foi invocado um espírito vindo da região centro de Moçambique, um tal Mandau, que veio cheirar-me e arrancou algumas almas maldosas que causavam a minha enfermidade, que me consumiam e me fizeram desistir de viver.',
+        },
+        {
+          text: 'A noite foi avançando e, no meio de muitos espíritos, foi capturado um espírito masculino que dizia ser o marido da minha ex-namorada na altura. O espírito apresentou-se a mim, saudando-me.',
+        },
+      ],
+    },
+    14: {
+      shortTitle: 'A Partida',
+      title: 'O Pacto da Madrugada e a Partida (Parte II)',
+      eraLabel: 'Madrugada · Maxixe',
+      locationLabel: 'Maxixe · Baía nya Inhambane',
+      historicalNote:
+        'Continuação fiel do relato pessoal “A noite do curandeiro” antes da viagem das 5:00 horas.',
+      plateCaption:
+        'Mandziku kwa Maxixe: mapas, pastas ni aparelho nya som antes nya gutsimbila.',
+      narration: [
+        {
+          text: 'Fez-me uma pergunta: “Sabes que estás a namorar com a minha esposa?” Eu, todo pasmado e ingénuo, não consegui responder, porque namorava uma pessoa viva, e como iria saber disso?!',
+          contextNote: 'Relato pessoal preservado fielmente em português.',
+        },
+        {
+          text: 'Foi então que o espírito esclareceu o seguinte: “Aquela dama boa com quem tu andas é a minha esposa. Foi-me oferecida pelo pai dela, porque ele queria protecção para ser respeitado no trabalho. Eu, o espírito, nunca irei largar a esposa, mas proponho um acordo.” E o acordo era este: eu podia casar-me com ela, mas deveria construir uma casinha ao lado da nossa cama de casados, para que o espírito partilhasse o mesmo quarto connosco.',
+        },
+        {
+          text: 'O espírito perguntou se eu concordava com a proposta; eu, no meio de incertezas e dores da alma e do espírito, aceitei o acordo. A condição era eu contribuir com uma nota de 20 meticais, para que ele me protegesse durante a viagem e durante a minha estadia na nova jornada em Chimoio.',
+        },
+        {
+          text: 'Tirei a nota de 20 meticais, trémulo de medo e de cansaço, pois o pacto entre mim e o meu rival foi já por volta da 1:00 da madrugada. O espírito levou a nota, mandou queimar os vinte meticais, misturou-os com uns pedaços de remédio tradicional e fez-me comer. Comi; aquilo tinha gosto de sal e cinzas.',
+        },
+        {
+          text: 'Seguiram-se as vacinas com lâmina, fui ao bafo com folhas e fezes de galinha, misturadas com algumas folhas de plantas medicinais e, no final, provocou-me um vómito de alívio, abriu o meu apetite emocional e o do estômago, que se tinha fechado por amor.',
+        },
+        {
+          text: 'Recebi uma garrafa plástica que continha óleo Johnson com umas raízes, para dar sorte e afastar os maus espíritos, e no final o espírito prometeu proteger-me durante toda a minha jornada, até à minha volta para casar com a nossa esposa M*lda, e construir a casinha ao lado da cama para ele ficar junto no triangulo. Lembrou-me ainda que, mesmo depois de meses sem nos falarmos, ela iria sonhar comigo naquela noite e que no dia seguinte iria ligar-me.',
+        },
+        {
+          text: 'Fui dormir bem tarde e, quando já eram 5 horas, levantei-me, fui tomar banho, não me lembro de ter comido algo, levei as minhas pastas e o meu aparelho de som chines de uma marca estranha mas, que na altura era bom para a época, no dia 11 de Agosto de 2026, o tempo na zona da Maxixe esteve ameno, húmido e nublado, com máximas de cerca de 22 a 25 °C e mínimas de 17 a 20 °C.',
         },
       ],
     },
