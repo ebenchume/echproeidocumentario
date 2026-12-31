@@ -5,7 +5,8 @@
  * - Inspirational African orchestral string pad evolving across chapters
  * - Traditional Mozambican timbila/marimba pentatonic harmonic motifs
  * - Soft earthy hand-drum pulse entering during settled historical eras
- * Zero external audio dependencies or network requests.
+ * - Dedicated voice narration bus with automatic music ducking
+ * - Master MediaStream output capturing BOTH music and narrator voice for video export
  */
 
 const PENTATONIC_D = [
@@ -35,18 +36,22 @@ const CHAPTER_CHORDS: Record<number, number[]> = {
 export class DocumentaryAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private musicGain: GainNode | null = null;
+  private voiceGain: GainNode | null = null;
   private destNode: MediaStreamAudioDestinationNode | null = null;
   private oceanGain: GainNode | null = null;
   private padGain: GainNode | null = null;
   private padOscs: OscillatorNode[] = [];
   private padFilter: BiquadFilterNode | null = null;
+  private currentVoiceSource: AudioBufferSourceNode | null = null;
   private stepTimer: number | null = null;
   private birdTimer: number | null = null;
   private stepCount = 0;
   private currentChapter = 7;
-  private volume = 0.62;
+  private volume = 0.72;
   private muted = false;
   private started = false;
+  private musicDucked = false;
 
   public start(): void {
     if (this.started) {
@@ -56,17 +61,29 @@ export class DocumentaryAudioEngine {
       return;
     }
 
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
 
     this.ctx = new AudioCtx();
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = this.muted ? 0 : this.volume;
     this.masterGain.connect(this.ctx.destination);
+
     if (typeof this.ctx.createMediaStreamDestination === 'function') {
       this.destNode = this.ctx.createMediaStreamDestination();
       this.masterGain.connect(this.destNode);
     }
+
+    // Separate music & voice buses so music ducks cleanly beneath narration
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.gain.value = this.musicDucked ? 0.34 : 1.0;
+    this.musicGain.connect(this.masterGain);
+
+    this.voiceGain = this.ctx.createGain();
+    this.voiceGain.gain.value = 1.25;
+    this.voiceGain.connect(this.masterGain);
 
     this.setupOceanAmbience();
     this.setupOrchestralPad();
@@ -76,7 +93,7 @@ export class DocumentaryAudioEngine {
   }
 
   private setupOceanAmbience(): void {
-    if (!this.ctx || !this.masterGain) return;
+    if (!this.ctx || !this.musicGain) return;
     const len = this.ctx.sampleRate * 4;
     const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -110,12 +127,12 @@ export class DocumentaryAudioEngine {
 
     source.connect(filter);
     filter.connect(this.oceanGain);
-    this.oceanGain.connect(this.masterGain);
+    this.oceanGain.connect(this.musicGain);
     source.start();
   }
 
   private setupOrchestralPad(): void {
-    if (!this.ctx || !this.masterGain) return;
+    if (!this.ctx || !this.musicGain) return;
     this.padFilter = this.ctx.createBiquadFilter();
     this.padFilter.type = 'lowpass';
     this.padFilter.frequency.value = 620;
@@ -139,11 +156,11 @@ export class DocumentaryAudioEngine {
     });
 
     this.padFilter.connect(this.padGain);
-    this.padGain.connect(this.masterGain);
+    this.padGain.connect(this.musicGain);
   }
 
   private playTimbilaNote(freq: number, velocity = 0.12): void {
-    if (!this.ctx || !this.masterGain) return;
+    if (!this.ctx || !this.musicGain) return;
     const t = this.ctx.currentTime;
 
     const osc = this.ctx.createOscillator();
@@ -168,7 +185,7 @@ export class DocumentaryAudioEngine {
     osc.connect(g);
     harm.connect(hg);
     hg.connect(g);
-    g.connect(this.masterGain);
+    g.connect(this.musicGain);
 
     osc.start(t);
     harm.start(t);
@@ -177,7 +194,7 @@ export class DocumentaryAudioEngine {
   }
 
   private playSoftDrum(low = true): void {
-    if (!this.ctx || !this.masterGain) return;
+    if (!this.ctx || !this.musicGain) return;
     const t = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     osc.type = 'sine';
@@ -189,7 +206,7 @@ export class DocumentaryAudioEngine {
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
 
     osc.connect(g);
-    g.connect(this.masterGain);
+    g.connect(this.musicGain);
     osc.start(t);
     osc.stop(t + 0.3);
   }
@@ -225,7 +242,7 @@ export class DocumentaryAudioEngine {
   private scheduleNextBird(): void {
     const delay = 4800 + Math.random() * 6800;
     this.birdTimer = window.setTimeout(() => {
-      if (this.ctx && this.ctx.state === 'running' && !this.muted && this.masterGain) {
+      if (this.ctx && this.ctx.state === 'running' && !this.muted && this.musicGain) {
         const t = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
@@ -240,12 +257,82 @@ export class DocumentaryAudioEngine {
         g.gain.exponentialRampToValueAtTime(0.0005, t + 0.38);
 
         osc.connect(g);
-        g.connect(this.masterGain);
+        g.connect(this.musicGain);
         osc.start(t);
         osc.stop(t + 0.42);
       }
       this.scheduleNextBird();
     }, delay);
+  }
+
+  public setMusicDucking(ducked: boolean): void {
+    this.musicDucked = ducked;
+    if (this.musicGain && this.ctx) {
+      const target = ducked ? 0.34 : 1.0;
+      const tc = ducked ? 0.18 : 0.6;
+      this.musicGain.gain.setTargetAtTime(target, this.ctx.currentTime, tc);
+    }
+  }
+
+  public async decodeAudio(data: ArrayBuffer): Promise<AudioBuffer | null> {
+    if (!this.ctx) {
+      this.start();
+    }
+    if (!this.ctx) return null;
+    try {
+      return await this.ctx.decodeAudioData(data.slice(0));
+    } catch {
+      return null;
+    }
+  }
+
+  public playVoiceBuffer(buffer: AudioBuffer, onEnded?: () => void): void {
+    if (!this.ctx) this.start();
+    if (!this.ctx || !this.voiceGain) return;
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    this.stopVoice();
+
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.voiceGain);
+    this.currentVoiceSource = source;
+    this.setMusicDucking(true);
+
+    source.onended = () => {
+      if (this.currentVoiceSource === source) {
+        this.currentVoiceSource = null;
+        this.setMusicDucking(false);
+        onEnded?.();
+      }
+    };
+
+    try {
+      source.start(0);
+    } catch {
+      this.currentVoiceSource = null;
+      this.setMusicDucking(false);
+    }
+  }
+
+  public stopVoice(): void {
+    if (this.currentVoiceSource) {
+      const src = this.currentVoiceSource;
+      this.currentVoiceSource = null;
+      src.onended = null;
+      try {
+        src.stop();
+      } catch {
+        // Already stopped
+      }
+    }
+    this.setMusicDucking(false);
+  }
+
+  public isVoicePlaying(): boolean {
+    return this.currentVoiceSource !== null;
   }
 
   public setChapter(chapterId: number): void {
@@ -296,6 +383,7 @@ export class DocumentaryAudioEngine {
   }
 
   public dispose(): void {
+    this.stopVoice();
     if (this.stepTimer !== null) clearInterval(this.stepTimer);
     if (this.birdTimer !== null) clearTimeout(this.birdTimer);
     if (this.ctx) {

@@ -6,6 +6,8 @@ import {
   Download,
   Film,
   Image as ImageIcon,
+  Mic,
+  MicOff,
   Pause,
   Play,
   SkipBack,
@@ -28,6 +30,7 @@ import {
 } from './data/i18n';
 import { createDocumentaryScene, type SceneControllerAPI } from './three/sceneController';
 import { DocumentaryAudioEngine } from './audio/audioEngine';
+import { NarrationPlayer, type NarratorVoice } from './audio/narrationPlayer';
 import { PlatesGallery } from './components/PlatesGallery';
 import { VideoExportModal } from './components/VideoExportModal';
 
@@ -35,6 +38,7 @@ export default function App() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<SceneControllerAPI | null>(null);
   const audioRef = useRef<DocumentaryAudioEngine | null>(null);
+  const narrationRef = useRef<NarrationPlayer | null>(null);
 
   const [language, setLanguage] = useState<LanguageCode>('pt');
   const [hasStarted, setHasStarted] = useState(false);
@@ -45,7 +49,10 @@ export default function App() {
   const [showCaptions, setShowCaptions] = useState(true);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState(0.62);
+  const [volume, setVolume] = useState(0.72);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [narratorVoice, setNarratorVoice] = useState<NarratorVoice>('Charon');
+  const [narrationError, setNarrationError] = useState<string | null>(null);
   const [platesOpen, setPlatesOpen] = useState(false);
   const [platesInitialIdx, setPlatesInitialIdx] = useState(0);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
@@ -61,14 +68,16 @@ export default function App() {
     () => getLocalizedChapterText(activeChapter.id, language),
     [activeChapter.id, language],
   );
-  const activeNarration = useMemo(() => {
+  const activeCueIndex = useMemo(() => {
     const offset = currentTime - activeChapter.startTime;
-    const idx = activeChapter.narration.findIndex(
+    return activeChapter.narration.findIndex(
       (cue) => offset >= cue.startOffset && offset <= cue.endOffset,
     );
-    if (idx < 0) return null;
-    return activeChapterText.narration[idx] ?? null;
-  }, [activeChapter, activeChapterText, currentTime]);
+  }, [activeChapter, currentTime]);
+  const activeNarration = useMemo(
+    () => (activeCueIndex >= 0 ? activeChapterText.narration[activeCueIndex] ?? null : null),
+    [activeChapterText, activeCueIndex],
+  );
 
   // Mount Three.js scene exactly once
   useEffect(() => {
@@ -77,6 +86,16 @@ export default function App() {
 
     const audio = new DocumentaryAudioEngine();
     audioRef.current = audio;
+
+    const narration = new NarrationPlayer();
+    narration.onStatus((state, msg) => {
+      if (state === 'error' && msg) {
+        setNarrationError(msg);
+      } else if (state === 'speaking' || state === 'loading') {
+        setNarrationError(null);
+      }
+    });
+    narrationRef.current = narration;
 
     const controller = createDocumentaryScene(
       container,
@@ -96,10 +115,12 @@ export default function App() {
     controllerRef.current = controller;
 
     return () => {
+      narration.resetPlayback(audio);
       controller.dispose();
       audio.dispose();
       controllerRef.current = null;
       audioRef.current = null;
+      narrationRef.current = null;
     };
   }, []);
 
@@ -107,6 +128,53 @@ export default function App() {
   useEffect(() => {
     audioRef.current?.setChapter(activeChapter.id);
   }, [activeChapter.id]);
+
+  // Prefetch opening narration cues when language/voice changes
+  useEffect(() => {
+    if (!voiceEnabled) return;
+    narrationRef.current?.prefetchOpening(language, narratorVoice);
+  }, [language, narratorVoice, voiceEnabled]);
+
+  // Reset narration playback on language or voice switch so the new voice speaks immediately
+  useEffect(() => {
+    narrationRef.current?.resetPlayback(audioRef.current);
+  }, [language, narratorVoice]);
+
+  // Synchronize studio narration voice with active documentary cue
+  useEffect(() => {
+    const audio = audioRef.current;
+    const narration = narrationRef.current;
+    if (!audio || !narration) return;
+
+    if (!hasStarted || !isPlaying || !voiceEnabled || muted || videoModalOpen) {
+      if (!isPlaying || !voiceEnabled || muted || videoModalOpen) {
+        narration.resetPlayback(audio);
+      }
+      return;
+    }
+
+    if (activeCueIndex >= 0 && activeNarration?.text) {
+      void narration.playCue(
+        audio,
+        activeChapter.id,
+        activeCueIndex,
+        activeNarration.text,
+        language,
+        narratorVoice,
+      );
+    }
+  }, [
+    activeChapter.id,
+    activeCueIndex,
+    activeNarration,
+    hasStarted,
+    isPlaying,
+    language,
+    muted,
+    narratorVoice,
+    videoModalOpen,
+    voiceEnabled,
+  ]);
 
   // Start the documentary from 00:00 with full audio
   const handleStartDocumentary = useCallback(() => {
@@ -120,6 +188,8 @@ export default function App() {
     audioRef.current?.start();
     audioRef.current?.setChapter(1);
     audioRef.current?.resume();
+    narrationRef.current?.resetPlayback(audioRef.current);
+    setNarrationError(null);
   }, []);
 
   const handleTogglePlay = useCallback(() => {
@@ -132,12 +202,14 @@ export default function App() {
       if (next && currentTime >= TOTAL_DURATION_SECONDS - 0.1) {
         setCurrentTime(0);
         controllerRef.current?.setDocumentaryTime(0);
+        narrationRef.current?.resetPlayback(audioRef.current);
       }
       controllerRef.current?.setPlaying(next);
       if (next) {
         audioRef.current?.resume();
       } else {
         audioRef.current?.pause();
+        narrationRef.current?.resetPlayback(audioRef.current);
       }
       return next;
     });
@@ -148,6 +220,7 @@ export default function App() {
     setCurrentTime(clamped);
     setHasStarted(true);
     controllerRef.current?.setDocumentaryTime(clamped);
+    narrationRef.current?.resetPlayback(audioRef.current);
   }, []);
 
   const handleJumpChapter = useCallback((startTime: number) => {
@@ -159,6 +232,7 @@ export default function App() {
     controllerRef.current?.setDocumentaryTime(startTime);
     controllerRef.current?.setPlaying(true);
     audioRef.current?.resume();
+    narrationRef.current?.resetPlayback(audioRef.current);
   }, []);
 
   const handleStepChapter = useCallback(
@@ -437,6 +511,13 @@ export default function App() {
         </div>
       )}
 
+      {/* Subtle narration error notice if TTS API fails */}
+      {narrationError && hasStarted && voiceEnabled && (
+        <div className="pointer-events-none absolute top-16 left-6 z-30 max-w-sm rounded-md bg-[#2a1414]/92 px-3.5 py-2 text-[11px] text-[#f6d2ce] border border-red-400/35">
+          {t.narrationErrorLabel}: {narrationError}
+        </div>
+      )}
+
       {/* Documentary Narration Subtitles (positioned cleanly above bottom dock) */}
       {hasStarted && showCaptions && activeNarration && (
         <div
@@ -615,6 +696,36 @@ export default function App() {
                     />
                   </div>
 
+                  {/* Narration Voice Toggle & Narrator Selector */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVoiceEnabled((prev) => !prev);
+                      setNarrationError(null);
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      voiceEnabled
+                        ? 'bg-[#d99b43]/22 text-[#f8e7c5] border-[#d99b43]/50'
+                        : 'text-[#b5ac9e] border-white/10 hover:bg-white/10'
+                    }`}
+                    aria-label={t.narrationVoiceLabel}
+                    title={t.narrationVoiceLabel}
+                  >
+                    {voiceEnabled ? <Mic className="w-3.5 h-3.5 text-[#e2a84b]" /> : <MicOff className="w-3.5 h-3.5" />}
+                    <span className="hidden sm:inline">{t.narrationButton}</span>
+                  </button>
+
+                  {voiceEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => setNarratorVoice((v) => (v === 'Charon' ? 'Kore' : 'Charon'))}
+                      className="hidden md:inline-flex items-center rounded-md px-2 py-1.5 text-[11px] font-medium text-[#e0d6c5] border border-white/12 hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      title={t.narrationVoiceLabel}
+                    >
+                      {narratorVoice === 'Charon' ? t.narratorMaleLabel : t.narratorFemaleLabel}
+                    </button>
+                  )}
+
                   {/* Captions Toggle */}
                   <button
                     type="button"
@@ -680,6 +791,11 @@ export default function App() {
         language={language}
         onLanguageChange={setLanguage}
         audioEngine={audioRef.current}
+        narrationPlayer={narrationRef.current}
+        voiceEnabled={voiceEnabled}
+        onVoiceEnabledChange={setVoiceEnabled}
+        voice={narratorVoice}
+        onVoiceChange={setNarratorVoice}
         onClose={() => setVideoModalOpen(false)}
       />
     </div>

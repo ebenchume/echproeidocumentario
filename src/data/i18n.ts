@@ -77,6 +77,12 @@ export interface UIStrings {
   renderAgainLabel: string;
   openingCreditsSub: string;
   copyrightNotice: string;
+  narrationButton: string;
+  narratorMaleLabel: string;
+  narratorFemaleLabel: string;
+  narrationVoiceLabel: string;
+  narrationOffLabel: string;
+  narrationErrorLabel: string;
   // Optional linguistic note for Gitonga
   gitongaNote?: string;
 }
@@ -133,6 +139,12 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     renderAgainLabel: 'Gerar Novamente',
     openingCreditsSub: 'PROVÍNCIA DE INHAMBANE · MOÇAMBIQUE',
     copyrightNotice: '© 2026 ECHPRO · Todos os direitos reservados',
+    narrationButton: 'Voz',
+    narratorMaleLabel: 'Narrador',
+    narratorFemaleLabel: 'Narradora',
+    narrationVoiceLabel: 'Voz da Narração',
+    narrationOffLabel: 'Sem voz',
+    narrationErrorLabel: 'Narração indisponível',
   },
   en: {
     appName: 'Maxixe',
@@ -185,6 +197,12 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     renderAgainLabel: 'Render Again',
     openingCreditsSub: 'INHAMBANE PROVINCE · MOZAMBIQUE',
     copyrightNotice: '© 2026 ECHPRO · All rights reserved',
+    narrationButton: 'Voice',
+    narratorMaleLabel: 'Narrator (M)',
+    narratorFemaleLabel: 'Narrator (F)',
+    narrationVoiceLabel: 'Narration Voice',
+    narrationOffLabel: 'No voice',
+    narrationErrorLabel: 'Narration unavailable',
   },
   gto: {
     appName: 'Maxixe',
@@ -236,6 +254,12 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     renderAgainLabel: 'Gira Moyo',
     openingCreditsSub: 'INHAMBANE · MOÇAMBIQUE (GITONGA)',
     copyrightNotice: '© 2026 ECHPRO · Direitos reservados',
+    narrationButton: 'Lito',
+    narratorMaleLabel: 'Mwamuna',
+    narratorFemaleLabel: 'Mwansadzi',
+    narrationVoiceLabel: 'Lito nya Filmi',
+    narrationOffLabel: 'Khani lito',
+    narrationErrorLabel: 'Lito khiriyi',
     gitongaNote:
       'Adaptação cultural em Gitonga (língua dos Bitonga de Inhambane e Maxixe); expressões sujeitas a revisão por falantes nativos.',
   },

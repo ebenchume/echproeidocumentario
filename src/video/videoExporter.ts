@@ -8,6 +8,7 @@ import {
   type LanguageCode,
 } from '../data/i18n';
 import type { DocumentaryAudioEngine } from '../audio/audioEngine';
+import type { NarrationPlayer, NarratorVoice } from '../audio/narrationPlayer';
 import {
   CHAPTER_MOTION,
   drawAtmosphericOverlays,
@@ -20,6 +21,9 @@ export interface VideoExportOptions {
   resolution: '1080p' | '720p';
   language: LanguageCode;
   audioEngine: DocumentaryAudioEngine | null;
+  narrationPlayer: NarrationPlayer | null;
+  voiceEnabled: boolean;
+  voice: NarratorVoice;
   onProgress: (progress: number, elapsedSec: number, totalSec: number, chapterTitle: string) => void;
 }
 
@@ -95,6 +99,7 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
 
   const stopEarly = () => {
     cancelled = true;
+    opts.narrationPlayer?.resetPlayback(opts.audioEngine);
     if (recorder && recorder.state === 'recording') {
       recorder.stop();
     }
@@ -118,6 +123,10 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
 
     opts.audioEngine?.start();
     opts.audioEngine?.resume();
+    opts.narrationPlayer?.resetPlayback(opts.audioEngine);
+    if (opts.voiceEnabled && opts.narrationPlayer) {
+      opts.narrationPlayer.prefetchOpening(opts.language, opts.voice);
+    }
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -149,12 +158,14 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
       (resolve, reject) => {
         recorder!.onstop = () => {
           cancelAnimationFrame(rafId);
+          opts.narrationPlayer?.resetPlayback(opts.audioEngine);
           const blob = new Blob(chunks, { type: mimeType });
           const url = URL.createObjectURL(blob);
           resolve({ blob, url, mimeType, extension });
         };
         recorder!.onerror = () => {
           cancelAnimationFrame(rafId);
+          opts.narrationPlayer?.resetPlayback(opts.audioEngine);
           reject(new Error('Failed to encode video file.'));
         };
       },
@@ -335,6 +346,18 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
               });
         const cueText = cueIdx >= 0 ? loc.narration[cueIdx]?.text : undefined;
         if (cueText) {
+          // Trigger synchronized narrator voice inside exported audio track
+          if (opts.voiceEnabled && opts.narrationPlayer && opts.audioEngine && cueIdx >= 0) {
+            void opts.narrationPlayer.playCue(
+              opts.audioEngine,
+              chapter.id,
+              cueIdx,
+              cueText,
+              opts.language,
+              opts.voice,
+            );
+          }
+
           ctx.save();
           const bGrad = ctx.createLinearGradient(0, height * 0.78, 0, height);
           bGrad.addColorStop(0, 'rgba(6,8,12,0)');

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Film, Square, X } from 'lucide-react';
 import type { DocumentaryAudioEngine } from '../audio/audioEngine';
+import type { NarrationPlayer, NarratorVoice } from '../audio/narrationPlayer';
 import { formatTimecode } from '../data/documentaryData';
 import {
   LANGUAGE_OPTIONS,
@@ -17,6 +18,11 @@ interface VideoExportModalProps {
   language: LanguageCode;
   onLanguageChange: (lang: LanguageCode) => void;
   audioEngine: DocumentaryAudioEngine | null;
+  narrationPlayer: NarrationPlayer | null;
+  voiceEnabled: boolean;
+  onVoiceEnabledChange: (enabled: boolean) => void;
+  voice: NarratorVoice;
+  onVoiceChange: (voice: NarratorVoice) => void;
   onClose: () => void;
 }
 
@@ -25,6 +31,11 @@ export function VideoExportModal({
   language,
   onLanguageChange,
   audioEngine,
+  narrationPlayer,
+  voiceEnabled,
+  onVoiceEnabledChange,
+  voice,
+  onVoiceChange,
   onClose,
 }: VideoExportModalProps) {
   const [mode, setMode] = useState<'reel' | 'full'>('reel');
@@ -81,6 +92,9 @@ export function VideoExportModal({
       resolution,
       language,
       audioEngine,
+      narrationPlayer,
+      voiceEnabled,
+      voice,
       onProgress: (p, el, tot, title) => {
         setProgress(p);
         setElapsedSec(el);
@@ -170,6 +184,52 @@ export function VideoExportModal({
               {language === 'gto' && t.gitongaNote && (
                 <p className="mt-1.5 text-[11px] italic text-[#d8b882]">{t.gitongaNote}</p>
               )}
+            </div>
+
+            {/* Narration voice selector */}
+            <div>
+              <p className="text-xs font-medium text-[#d8cfc0] mb-2">{t.narrationVoiceLabel}</p>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onVoiceEnabledChange(true);
+                    onVoiceChange('Charon');
+                  }}
+                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    voiceEnabled && voice === 'Charon'
+                      ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                      : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                  }`}
+                >
+                  {t.narratorMaleLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onVoiceEnabledChange(true);
+                    onVoiceChange('Kore');
+                  }}
+                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    voiceEnabled && voice === 'Kore'
+                      ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                      : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                  }`}
+                >
+                  {t.narratorFemaleLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onVoiceEnabledChange(false)}
+                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    !voiceEnabled
+                      ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                      : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                  }`}
+                >
+                  {t.narrationOffLabel}
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
