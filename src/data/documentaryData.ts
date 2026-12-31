@@ -246,10 +246,10 @@ export const DOCUMENTARY_CHAPTERS: DocumentaryChapter[] = [
     endTime: 190,
     locationLabel: 'Inhambane Province Villages',
     historicalNote:
-      'Inhambane Province is renowned for its Bitonga/Vatonga coastal heritage, the Gitonga language, and the celebrated wooden timbila musical traditions of southern Mozambique.',
+      'Before formal colonial settlement, the western shore of Inhambane Bay was inhabited by Bitonga communities—including nuclei linked to Nhafokuene/Maxixe Velha and fishing villages such as Mongué—rooted in the sea, subsistence farming, Gitonga language, and timbila music.',
     plateImage: '/src/assets/images/ch4_bitonga_timbila_1798702484218.jpg',
     plateCaption:
-      'Community gathering beneath swaying palms listening to traditional wooden timbila musicians along the bay.',
+      'Bitonga community gathering beneath swaying palms listening to traditional wooden timbila musicians along the bay.',
     camera: {
       start: { pos: [-38, 12.0, -28], target: [-48, 6.2, -40], fov: 42 },
       mid: { pos: [-28, 10.5, -18], target: [-44, 6.4, -32], fov: 40 },
@@ -277,12 +277,12 @@ export const DOCUMENTARY_CHAPTERS: DocumentaryChapter[] = [
       {
         startOffset: 1.2,
         endOffset: 12.2,
-        text: 'Over generations, the Bitonga and neighboring communities of Inhambane cultivated a luminous identity shaped by sea, coconut groves, and mutual respect.',
+        text: 'Long before formal colonial settlement, the western shore of the bay was home to Bitonga communities such as Nhafokuene and the fishing village of Mongué.',
       },
       {
         startOffset: 12.8,
         endOffset: 24.0,
-        text: 'The Gitonga language gave name to winds, tides, kinship, and memory—preserving proverbs and stories across centuries of change.',
+        text: 'Their daily life wove together subsistence farming, coconut groves, coastal fishing, and the Gitonga language—giving name to winds, tides, and kinship.',
       },
       {
         startOffset: 24.6,
@@ -420,16 +420,16 @@ export const DOCUMENTARY_CHAPTERS: DocumentaryChapter[] = [
     id: 7,
     slug: 'maxixe-velha',
     shortTitle: 'Maxixe Velha',
-    title: 'The Birth of Maxixe Velha',
-    eraLabel: '19th Century Roots',
+    title: 'The Birth of Nhafokuene & Maxixe Velha',
+    eraLabel: 'Pre-Colonial Roots – 19th Century',
     startTime: 288,
     endTime: 342,
-    locationLabel: 'Western Shore · Maxixe Velha',
+    locationLabel: 'Western Shore · Nhafokuene, Maxixe Velha & Mongué',
     historicalNote:
-      'Oral tradition and regional history recall early coastal homesteads, fishing families, and palm-grove settlements along Maxixe’s western shore facing Inhambane.',
+      'Before formal colonial settlement, Bitonga communities lived across the western bay shore—including Nhafokuene/Maxixe Velha and fishing villages like Mongué. Local tradition links the name Maxixe to the Matsitsi (Massissi) clan in Nhafokuene, while oral accounts also connect it to ancient exchanges among bay fishermen.',
     plateImage: '/src/assets/images/ch7_maxixe_velha_1798702521402.jpg',
     plateCaption:
-      'Peaceful sunrise over historic Maxixe Velha: thatched homesteads, sandy footpaths, and dugout canoes facing Inhambane.',
+      'Peaceful sunrise over historic Nhafokuene / Maxixe Velha and Mongué’s fishing shore facing Inhambane across the bay.',
     camera: {
       start: { pos: [12, 16.0, 56], target: [-28, 3.8, 12], fov: 44 },
       mid: { pos: [4, 11.5, 28], target: [-30, 3.4, -2], fov: 42 },
@@ -457,22 +457,23 @@ export const DOCUMENTARY_CHAPTERS: DocumentaryChapter[] = [
       {
         startOffset: 1.4,
         endOffset: 13.8,
-        text: 'Opposite the peninsula, sheltered by dense coconut groves and soft sandy coves, stood the earliest homes of what would become known as Maxixe Velha.',
+        text: 'Long before formal colonial settlement, Bitonga communities flourished across the western shore—in nuclei linked to Nhafokuene, Maxixe Velha, and Mongué.',
       },
       {
         startOffset: 14.4,
         endOffset: 26.8,
-        text: 'Its first residents were fishing families, farmers, and artisans who walked red-earth trails between small homesteads, orchards, and the quiet tide.',
+        text: 'Local tradition links the name Maxixe to the Matsitsi, or Massissi, lineage in Nhafokuene, while other oral accounts recall ancient exchanges among fishermen across the bay.',
+        contextNote: 'Based on local oral tradition and regional historical memory.',
       },
       {
         startOffset: 27.4,
         endOffset: 39.8,
-        text: 'Every morning, carved wooden canoes pushed off into the mist, ferrying fresh catch, coconuts, and produce across the bay toward Inhambane.',
+        text: 'Each morning, carved wooden canoes from Mongué and Nhafokuene pushed off into the mist—linking subsistence harvests with broader Indian Ocean trade routes.',
       },
       {
         startOffset: 40.4,
         endOffset: 52.4,
-        text: 'Quiet, generous, and deeply tied to the sea, these founding communities planted the enduring human foundation of the city to come.',
+        text: 'Deeply tied to sea and land, these founding Bitonga communities planted the enduring human foundation of the city of Maxixe.',
       },
     ],
   },

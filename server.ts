@@ -44,6 +44,19 @@ const NARRATION_STYLE: Record<AllowedLang, string> = {
 const MAX_CACHE_ENTRIES = 120;
 const ttsCache = new Map<string, Buffer>();
 const inFlight = new Map<string, Promise<Buffer>>();
+let quotaCooldownUntil = 0;
+
+function parseRetryAfterMs(msg: string): number {
+  const match = msg.match(/retry in\s+(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?/i);
+  if (match) {
+    const h = Number(match[1] || 0);
+    const m = Number(match[2] || 0);
+    const s = Number(match[3] || 0);
+    const totalMs = (h * 3600 + m * 60 + s) * 1000;
+    if (totalMs > 0) return totalMs;
+  }
+  return 15 * 60 * 1000; // Default 15 min cooldown on rate limit
+}
 
 function setCacheEntry(key: string, wav: Buffer): void {
   if (ttsCache.has(key)) {
@@ -98,7 +111,12 @@ async function synthesizeSpeechWav(
     } catch (err) {
       lastError = err;
       const msg = err instanceof Error ? err.message : String(err);
-      const isTransient = msg.includes('429') || msg.includes('503') || msg.includes('500') || msg.includes('UNAVAILABLE');
+      const isQuota = msg.includes('429') || msg.toLowerCase().includes('resource_exhausted');
+      if (isQuota) {
+        quotaCooldownUntil = Date.now() + parseRetryAfterMs(msg);
+        break;
+      }
+      const isTransient = msg.includes('503') || msg.includes('500') || msg.includes('UNAVAILABLE');
       if (attempt === 0 && isTransient) {
         await new Promise((r) => setTimeout(r, 450));
         continue;
@@ -114,9 +132,13 @@ async function startServer(): Promise<void> {
   app.use(express.json({ limit: '16kb' }));
 
   app.get('/api/tts/health', (_req, res) => {
+    const configured = Boolean(process.env.GEMINI_API_KEY);
+    const remainingMs = Math.max(0, quotaCooldownUntil - Date.now());
     res.json({
       ok: true,
-      configured: Boolean(process.env.GEMINI_API_KEY),
+      configured,
+      available: configured && remainingMs === 0,
+      retryAfterSec: Math.ceil(remainingMs / 1000),
     });
   });
 
@@ -125,6 +147,14 @@ async function startServer(): Promise<void> {
       if (!process.env.GEMINI_API_KEY) {
         res.status(503).json({
           error: 'GEMINI_API_KEY is not configured on the server.',
+        });
+        return;
+      }
+
+      if (Date.now() < quotaCooldownUntil) {
+        res.status(429).json({
+          error: 'TTS daily free-tier quota cooldown active.',
+          fallback: 'browser',
         });
         return;
       }
@@ -176,15 +206,20 @@ async function startServer(): Promise<void> {
       res.send(wav);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to synthesize narration audio.';
-      console.error('[/api/tts] Error:', message);
       const lower = message.toLowerCase();
-      const status =
-        lower.includes('429') || lower.includes('resource_exhausted')
-          ? 429
-          : lower.includes('api_key') || lower.includes('permission_denied') || lower.includes('403')
-            ? 403
-            : 502;
-      res.status(status).json({ error: message });
+      const isQuota = lower.includes('429') || lower.includes('resource_exhausted');
+      if (isQuota) {
+        quotaCooldownUntil = Math.max(quotaCooldownUntil, Date.now() + parseRetryAfterMs(message));
+        console.warn('[/api/tts] Free-tier quota reached; switching clients to browser narrator until cooldown expires.');
+      } else {
+        console.error('[/api/tts] Error:', message);
+      }
+      const status = isQuota
+        ? 429
+        : lower.includes('api_key') || lower.includes('permission_denied') || lower.includes('403')
+          ? 403
+          : 502;
+      res.status(status).json({ error: message, fallback: isQuota ? 'browser' : undefined });
     }
   });
 

@@ -347,25 +347,25 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
     },
     4: {
       shortTitle: 'Bitonga e Timbila',
-      title: 'Cultura Bitonga e Tradição da Timbila',
-      eraLabel: 'Raízes Culturais Vivas',
-      locationLabel: 'Aldeias da Província de Inhambane',
+      title: 'Comunidades Bitonga e Tradição da Timbila',
+      eraLabel: 'Povos Locais e Raízes Vivas',
+      locationLabel: 'Margem Ocidental · Nhafokuene e Mongué',
       historicalNote:
-        'A Província de Inhambane é célebre pela herança costeira Bitonga/Vatonga, pela língua Gitonga e pela tradição musical da timbila no sul de Moçambique.',
+        'Antes da fixação colonial formal, a margem ocidental da baía era habitada por comunidades Bitonga — incluindo núcleos ligados a Nhafokuene/Maxixe Velha e povoados piscatórios como Mongué — com forte ligação ao mar, à agricultura de subsistência e à tradição da timbila.',
       plateCaption:
-        'Encontro comunitário à sombra das palmeiras ao som tradicional dos xilofones de madeira timbila junto à baía.',
+        'Encontro comunitário Bitonga à sombra das palmeiras ao som tradicional dos xilofones de madeira timbila junto à baía.',
       narration: [
         {
-          text: 'Ao longo de gerações, os Bitonga e comunidades vizinhas de Inhambane moldaram uma identidade luminosa ligada ao mar, aos palmares e ao respeito mútuo.',
+          text: 'Antes da fixação colonial formal, a margem ocidental da baía era habitada por comunidades Bitonga — como os núcleos ligados a Nhafokuene, Maxixe Velha e o povoado piscatório de Mongué.',
         },
         {
-          text: 'A língua Gitonga deu nome aos ventos, às marés, à família e à memória — preservando provérbios e histórias através dos séculos.',
+          text: 'A sua vida unia pesca artesanal, agricultura de subsistência, palmares e a língua Gitonga — dando nome aos ventos, às marés e aos laços familiares.',
         },
         {
           text: 'À sombra das palmeiras altas, o som ressonante das timbilas de madeira unia aldeias em celebrações, cerimónias e narrativas de vida.',
         },
         {
-          text: 'Esta herança viva tornou-se o coração moral e a hospitalidade calorosa que ainda hoje acolhe quem visita as duas margens da Baía de Inhambane.',
+          text: 'Esta herança viva e a ligação profunda ao Oceano Índico tornaram-se a identidade calorosa das duas margens da Baía de Inhambane.',
         },
       ],
     },
@@ -418,26 +418,27 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
       ],
     },
     7: {
-      shortTitle: 'Maxixe Velha',
-      title: 'O Surgimento de Maxixe Velha',
-      eraLabel: 'Raízes do Séc. XIX',
-      locationLabel: 'Margem Ocidental · Maxixe Velha',
+      shortTitle: 'Nhafokuene & Maxixe Velha',
+      title: 'Nhafokuene, Maxixe Velha e Mongué',
+      eraLabel: 'Raízes Pré-Coloniais – Séc. XIX',
+      locationLabel: 'Margem Ocidental · Nhafokuene, Maxixe Velha e Mongué',
       historicalNote:
-        'A tradição oral e a memória regional recordam os primeiros povoados costeiros, famílias pescadoras e palmares na margem ocidental que deu origem à Maxixe Velha.',
+        'Antes da fixação colonial formal, a margem ocidental acolhia comunidades Bitonga em Nhafokuene/Maxixe Velha e povoados piscatórios como Mongué. A tradição local associa o nome Maxixe ao clã/linhagem Matsitsi (Massissi) em Nhafokuene, havendo também relatos orais ligados a trocas antigas de pescadores na baía.',
       plateCaption:
-        'Amanhecer sereno sobre a histórica Maxixe Velha: habitações tradicionais, trilhos arenosos e canoas voltadas para Inhambane.',
+        'Amanhecer sereno sobre a margem ocidental de Nhafokuene / Maxixe Velha e o povoado piscatório de Mongué voltados para Inhambane.',
       narration: [
         {
-          text: 'Na margem oposta à península, protegida por vastos palmares e enseadas tranquilas, surgiram os primeiros lares daquilo que ficou conhecido como Maxixe Velha.',
+          text: 'Antes mesmo da fixação colonial formal, a margem ocidental da baía pulsava com comunidades Bitonga em núcleos como Nhafokuene, Maxixe Velha e Mongué.',
         },
         {
-          text: 'Os seus primeiros residentes eram famílias pescadoras, lavradores e artesãos que percorriam trilhos de terra vermelha entre as palhotas e a maré calma.',
+          text: 'A tradição local associa o nome Maxixe ao clã Matsitsi — ou Massissi — na zona de Nhafokuene, enquanto relatos orais também o ligam a antigas trocas entre pescadores da baía.',
+          contextNote: 'Baseado na tradição oral local e na memória histórica da região.',
         },
         {
-          text: 'Todas as manhãs, canoas de madeira partiam pela neblina levando peixe fresco, cocos e produtos da terra até à cidade de Inhambane.',
+          text: 'Todas as manhãs, canoas de madeira partiam de Mongué e Nhafokuene pela neblina, ligando a pesca e a agricultura de subsistência às rotas do Oceano Índico.',
         },
         {
-          text: 'Humildes, solidárias e ligadas ao mar, essas comunidades fundadoras plantaram a base humana eterna da futura cidade de Maxixe.',
+          text: 'Com raízes sólidas na terra e no mar, estas comunidades Bitonga fundaram o alicerce humano que deu origem à atual cidade de Maxixe.',
         },
       ],
     },
@@ -639,19 +640,19 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
     },
     4: {
       shortTitle: 'Bitonga & Timbila',
-      title: 'Bitonga Culture & Timbila Heritage',
-      eraLabel: 'Living Cultural Roots',
-      locationLabel: 'Inhambane Province Villages',
+      title: 'Bitonga Communities & Timbila Heritage',
+      eraLabel: 'Local Peoples & Living Roots',
+      locationLabel: 'Western Shore · Nhafokuene & Mongué',
       historicalNote:
-        'Inhambane Province is renowned for its Bitonga/Vatonga coastal heritage, the Gitonga language, and the celebrated wooden timbila musical traditions of southern Mozambique.',
+        'Before formal colonial settlement, the western shore of Inhambane Bay was inhabited by Bitonga communities—including nuclei linked to Nhafokuene/Maxixe Velha and fishing villages such as Mongué—rooted in the sea, subsistence farming, Gitonga language, and timbila music.',
       plateCaption:
-        'Community gathering beneath swaying palms listening to traditional wooden timbila musicians along the bay.',
+        'Bitonga community gathering beneath swaying palms listening to traditional wooden timbila musicians along the bay.',
       narration: [
         {
-          text: 'Over generations, the Bitonga and neighboring communities of Inhambane cultivated a luminous identity shaped by sea, coconut groves, and mutual respect.',
+          text: 'Long before formal colonial settlement, the western shore of the bay was home to Bitonga communities such as Nhafokuene and the fishing village of Mongué.',
         },
         {
-          text: 'The Gitonga language gave name to winds, tides, kinship, and memory—preserving proverbs and stories across centuries of change.',
+          text: 'Their daily life wove together subsistence farming, coconut groves, coastal fishing, and the Gitonga language—giving name to winds, tides, and kinship.',
         },
         {
           text: 'Beneath the shade of towering palms, the resonant voice of wooden timbila xylophones united villagers in celebration, ceremony, and storytelling.',
@@ -710,26 +711,27 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
       ],
     },
     7: {
-      shortTitle: 'Maxixe Velha',
-      title: 'The Birth of Maxixe Velha',
-      eraLabel: '19th Century Roots',
-      locationLabel: 'Western Shore · Maxixe Velha',
+      shortTitle: 'Nhafokuene & Maxixe Velha',
+      title: 'The Birth of Nhafokuene & Maxixe Velha',
+      eraLabel: 'Pre-Colonial Roots – 19th Century',
+      locationLabel: 'Western Shore · Nhafokuene, Maxixe Velha & Mongué',
       historicalNote:
-        'Oral tradition and regional history recall early coastal homesteads, fishing families, and palm-grove settlements along Maxixe’s western shore facing Inhambane.',
+        'Before formal colonial settlement, Bitonga communities lived across the western bay shore—including Nhafokuene/Maxixe Velha and fishing villages like Mongué. Local tradition links the name Maxixe to the Matsitsi (Massissi) clan in Nhafokuene, while oral accounts also connect it to ancient exchanges among bay fishermen.',
       plateCaption:
-        'Peaceful sunrise over historic Maxixe Velha: thatched homesteads, sandy footpaths, and dugout canoes facing Inhambane.',
+        'Peaceful sunrise over historic Nhafokuene / Maxixe Velha and Mongué’s fishing shore facing Inhambane across the bay.',
       narration: [
         {
-          text: 'Opposite the peninsula, sheltered by dense coconut groves and soft sandy coves, stood the earliest homes of what would become known as Maxixe Velha.',
+          text: 'Long before formal colonial settlement, Bitonga communities flourished across the western shore—in nuclei linked to Nhafokuene, Maxixe Velha, and Mongué.',
         },
         {
-          text: 'Its first residents were fishing families, farmers, and artisans who walked red-earth trails between small homesteads, orchards, and the quiet tide.',
+          text: 'Local tradition links the name Maxixe to the Matsitsi, or Massissi, lineage in Nhafokuene, while other oral accounts recall ancient exchanges among fishermen across the bay.',
+          contextNote: 'Based on local oral tradition and regional historical memory.',
         },
         {
-          text: 'Every morning, carved wooden canoes pushed off into the mist, ferrying fresh catch, coconuts, and produce across the bay toward Inhambane.',
+          text: 'Each morning, carved wooden canoes from Mongué and Nhafokuene pushed off into the mist—linking subsistence harvests with broader Indian Ocean trade routes.',
         },
         {
-          text: 'Quiet, generous, and deeply tied to the sea, these founding communities planted the enduring human foundation of the city to come.',
+          text: 'Deeply tied to sea and land, these founding Bitonga communities planted the enduring human foundation of the city of Maxixe.',
         },
       ],
     },
@@ -929,25 +931,25 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
     },
     4: {
       shortTitle: 'Bitonga & Timbila',
-      title: 'Wutomi nya Bitonga ni Timbila',
-      eraLabel: 'Tshilombe nya Vathu',
-      locationLabel: 'Midzi nya Inhambane',
+      title: 'Midzi nya Bitonga ni Timbila',
+      eraLabel: 'Vathu va Makhaleni',
+      locationLabel: 'Nhafokuene · Maxixe Velha · Mongué',
       historicalNote:
-        'A cultura Bitonga/Vatonga, a língua Gitonga e a música da timbila são tesouros vivos da Província de Inhambane.',
-      plateCaption: 'Vathu nya Bitonga vakubonga timbila heya nya miri nya kokonati ligamba nya nyanza.',
+        'Antes da fixação colonial formal, comunidades Bitonga habitavam a margem ocidental (incluindo Nhafokuene/Maxixe Velha e povoados piscatórios como Mongué), ligadas ao mar, à agricultura de subsistência e à timbila.',
+      plateCaption: 'Vathu nya Bitonga vakubonga timbila heya nya miri nya kokonati ligamba nya Nhafokuene ni Mongué.',
       narration: [
         {
-          text: 'Vathu nya Bitonga va Inhambane vakhile wutomi nya wuthombi, nyanza ni miri nya kokonati.',
-          contextNote: 'Gitonga · lidimi = língua · timbila = xilofone tradicional.',
+          text: 'Kale-kale, ligamba la Maxixe latsama vathu nya Bitonga kwa midzi ya Nhafokuene, Maxixe Velha ni Mongué.',
+          contextNote: 'Gitonga · Nhafokuene, Maxixe Velha e Mongué · Adaptação cultural.',
         },
         {
-          text: 'Lidimi nya Gitonga yipa dzina kwa mheho, mati, familia ni historia nya vakulu.',
+          text: 'Vathu vatirile gurava mala, gulima masimu ni guhanya mwamuhile ngu lidimi nya Gitonga.',
         },
         {
-          text: 'Hansi nya miri, mpfumo nya timbila wahlanganyisa midzi ngu tshilombe ni wubumo.',
+          text: 'Hansi nya miri nya kokonati, mpfumo nya timbila wahlanganyisa midzi ngu tshilombe ni wubumo.',
         },
         {
-          text: 'Wutomi owe wupha wumunhu ni wamuhile kwa muthu yeyothe anafika Inhambane ni Maxixe.',
+          text: 'Wutomi owe wuhlanganyisa nyanza ni misava wupha wumunhu kwa magamba mambiri nya baía.',
         },
       ],
     },
@@ -999,25 +1001,26 @@ export const CHAPTER_TRANSLATIONS: Record<LanguageCode, Record<number, Localized
       ],
     },
     7: {
-      shortTitle: 'Maxixe Velha',
-      title: 'Makhaleni nya Maxixe Velha',
-      eraLabel: 'Séc. XIX',
-      locationLabel: 'Ligamba nya Maxixe Velha',
+      shortTitle: 'Nhafokuene & Maxixe Velha',
+      title: 'Nhafokuene, Maxixe Velha ni Mongué',
+      eraLabel: 'Makhaleni · Séc. XIX',
+      locationLabel: 'Nhafokuene · Maxixe Velha · Mongué',
       historicalNote:
-        'A memória oral lembra os primeiros moradores, pescadores e palmares de Maxixe Velha frente a Inhambane.',
-      plateCaption: 'Muthani nya Maxixe Velha: midzi, miri nya kokonati ni mabava ligamba nya nyanza.',
+        'Núcleos Bitonga em Nhafokuene/Maxixe Velha e povoados como Mongué. A tradição local liga o nome Maxixe ao clã Matsitsi (Massissi) em Nhafokuene, e relatos orais referem trocas antigas de pescadores na baía.',
+      plateCaption: 'Muthani nya Nhafokuene, Maxixe Velha ni Mongué: midzi, miri nya kokonati ni mabava ligamba nya nyanza.',
       narration: [
         {
-          text: 'Ligo nya nyanza, hansi nya miri nya kokonati, kuakhilwe midzi nya Maxixe Velha.',
+          text: 'Ligo nya nyanza, antes nya vacoloni, kuakhilwe midzi nya Bitonga kwa Nhafokuene, Maxixe Velha ni Mongué.',
         },
         {
-          text: 'Vathu va makhaleni vafulile mala, varima masimu ni gutsimbila dzindzila nya misava.',
+          text: 'Vathu va Nhafokuene vakulandzela dzina nya Maxixe kwa clã Matsitsi (Massissi), ni tshikofa nya mala nya vakulu va nyanza.',
+          contextNote: 'Gitonga · Clã Matsitsi (Massissi) · Relato da tradição oral local.',
         },
         {
-          text: 'Kwa mandziku yothe, mabava makutsimbila mati makurisa mala ni kokonati kwa Inhambane.',
+          text: 'Kwa mandziku yothe, mabava ma Mongué makutsimbila mati makuhlanganyisa tshikofa nya Nyanza Índico ni Inhambane.',
         },
         {
-          text: 'Vathu veyi vatirile ngu wuthombi, vagira makhaleni nya cidadi nya Maxixe.',
+          text: 'Vathu veyi va Bitonga vatirile ngu wuthombi, vagira makhaleni nya cidadi nya Maxixe.',
         },
       ],
     },

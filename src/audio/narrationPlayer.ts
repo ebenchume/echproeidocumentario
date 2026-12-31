@@ -157,8 +157,8 @@ export class NarrationPlayer {
         this.cloudUnavailable = true;
         return false;
       }
-      const data = (await res.json()) as { configured?: boolean };
-      if (!data.configured) {
+      const data = (await res.json()) as { configured?: boolean; available?: boolean };
+      if (!data.configured || data.available === false) {
         this.cloudUnavailable = true;
         return false;
       }
@@ -314,13 +314,9 @@ export class NarrationPlayer {
     });
   }
 
-  public prefetchOpening(lang: LanguageCode, voice: NarratorVoice): void {
-    void this.ensureCloudProbed().then((ok) => {
-      if (!ok) return;
-      const ch1 = getLocalizedChapterText(1, lang);
-      if (ch1.narration[0]) this.prefetch(ch1.narration[0].text, lang, voice);
-      if (ch1.narration[1]) this.prefetch(ch1.narration[1].text, lang, voice);
-    });
+  public prefetchOpening(_lang: LanguageCode, _voice: NarratorVoice): void {
+    // Only run zero-quota health check on mount; avoid burning daily free-tier TTS quota before playback.
+    void this.ensureCloudProbed();
   }
 
   public async playCue(
