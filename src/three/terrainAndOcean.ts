@@ -95,6 +95,15 @@ export interface EnvironmentObjects {
   dispose: () => void;
 }
 
+/** Shared JS wave height matching the ocean vertex shader so boats, dolphins & wakes ride live waves */
+export function oceanHeightAt(x: number, z: number, elapsed: number): number {
+  const w1 = Math.sin(x * 0.095 + z * 0.032 + elapsed * 1.45) * 0.16;
+  const w2 = Math.cos(z * 0.125 - x * 0.045 - elapsed * 1.15) * 0.12;
+  const w3 = Math.sin((x * 0.15 + z * 0.17) + elapsed * 2.05) * 0.085;
+  const w4 = Math.cos((x * 0.28 - z * 0.22) + elapsed * 2.55) * 0.045;
+  return WATER_LEVEL + w1 + w2 + w3 + w4;
+}
+
 export function createTerrainAndOcean(): EnvironmentObjects {
   // 1. High-resolution vertex-colored coastal terrain spanning Maxixe + Bay + Inhambane
   const terrainGeo = new THREE.PlaneGeometry(460, 440, 170, 160);
@@ -153,8 +162,8 @@ export function createTerrainAndOcean(): EnvironmentObjects {
   terrainMesh.castShadow = false;
   terrainMesh.name = 'MozambiqueTerrain';
 
-  // 2. Animated Indian Ocean & Inhambane Bay custom shader with shoreline foam + golden sun glint
-  const oceanGeo = new THREE.PlaneGeometry(680, 680, 128, 128);
+  // 2. Animated Indian Ocean & Inhambane Bay custom shader with multi-directional swells, whitecaps & subsurface glow
+  const oceanGeo = new THREE.PlaneGeometry(680, 680, 160, 160);
   oceanGeo.rotateX(-Math.PI / 2);
   oceanGeo.translate(45, WATER_LEVEL, 0);
 
@@ -175,23 +184,39 @@ export function createTerrainAndOcean(): EnvironmentObjects {
       varying vec3 vWorldPos;
       varying vec3 vNormalDir;
       varying float vWave;
+      varying float vCrest;
 
       void main() {
         vec4 worldPos = modelMatrix * vec4(position, 1.0);
-        float w1 = sin(worldPos.x * 0.09 + uTime * 1.15) * 0.11;
-        float w2 = cos(worldPos.z * 0.11 - uTime * 0.92) * 0.09;
-        float w3 = sin((worldPos.x * 0.07 + worldPos.z * 0.13) + uTime * 1.45) * 0.06;
-        float wave = w1 + w2 + w3;
+        float p1 = worldPos.x * 0.095 + worldPos.z * 0.032 + uTime * 1.45;
+        float p2 = worldPos.z * 0.125 - worldPos.x * 0.045 - uTime * 1.15;
+        float p3 = (worldPos.x * 0.15 + worldPos.z * 0.17) + uTime * 2.05;
+        float p4 = (worldPos.x * 0.28 - worldPos.z * 0.22) + uTime * 2.55;
+
+        float w1 = sin(p1) * 0.16;
+        float w2 = cos(p2) * 0.12;
+        float w3 = sin(p3) * 0.085;
+        float w4 = cos(p4) * 0.045;
+        float wave = w1 + w2 + w3 + w4;
+
+        // Slight horizontal Gerstner pinch for realistic rolling crests
+        worldPos.x += cos(p1) * 0.14 + sin(p3) * 0.06;
+        worldPos.z += -sin(p2) * 0.12 + cos(p4) * 0.05;
         worldPos.y += wave;
 
-        float dx = cos(worldPos.x * 0.09 + uTime * 1.15) * 0.09 * 0.11
-                 + cos((worldPos.x * 0.07 + worldPos.z * 0.13) + uTime * 1.45) * 0.07 * 0.06;
-        float dz = -sin(worldPos.z * 0.11 - uTime * 0.92) * 0.11 * 0.09
-                 + cos((worldPos.x * 0.07 + worldPos.z * 0.13) + uTime * 1.45) * 0.13 * 0.06;
+        float dx = cos(p1) * 0.095 * 0.16
+                 + sin(p2) * 0.045 * 0.12
+                 + cos(p3) * 0.15 * 0.085
+                 - sin(p4) * 0.28 * 0.045;
+        float dz = cos(p1) * 0.032 * 0.16
+                 - sin(p2) * 0.125 * 0.12
+                 + cos(p3) * 0.17 * 0.085
+                 + sin(p4) * 0.22 * 0.045;
 
-        vNormalDir = normalize(vec3(-dx * 2.2, 1.0, -dz * 2.2));
+        vNormalDir = normalize(vec3(-dx * 3.1, 1.0, -dz * 3.1));
         vWorldPos = worldPos.xyz;
         vWave = wave;
+        vCrest = smoothstep(0.14, 0.36, wave);
 
         gl_Position = projectionMatrix * viewMatrix * worldPos;
       }
@@ -209,18 +234,20 @@ export function createTerrainAndOcean(): EnvironmentObjects {
       varying vec3 vWorldPos;
       varying vec3 vNormalDir;
       varying float vWave;
+      varying float vCrest;
 
       float waveRipple(vec2 p, float t) {
-        return sin(p.x * 0.65 + t * 1.3) * cos(p.y * 0.58 - t * 1.05) * 0.5
-             + sin((p.x - p.y) * 1.15 + t * 1.9) * 0.3
-             + cos((p.x + p.y * 1.4) * 2.1 - t * 2.3) * 0.2;
+        return sin(p.x * 0.65 + t * 1.65) * cos(p.y * 0.58 - t * 1.35) * 0.45
+             + sin((p.x - p.y) * 1.35 + t * 2.25) * 0.3
+             + cos((p.x + p.y * 1.4) * 2.45 - t * 2.85) * 0.18
+             + sin((p.x * 3.2 - p.y * 2.7) + t * 3.4) * 0.12;
       }
 
       void main() {
         vec2 p = vWorldPos.xz;
         float r1 = waveRipple(p, uTime);
-        float r2 = waveRipple(p * 1.7 + vec2(12.3, 4.7), uTime * 1.12);
-        vec3 N = normalize(vNormalDir + vec3((r1 + r2) * 0.07, 0.0, (r1 - r2) * 0.07));
+        float r2 = waveRipple(p * 1.85 + vec2(12.3, 4.7), uTime * 1.24);
+        vec3 N = normalize(vNormalDir + vec3((r1 + r2) * 0.11, 0.0, (r1 - r2) * 0.11));
         vec3 V = normalize(cameraPosition - vWorldPos);
         vec3 L = normalize(uSunDir);
 
@@ -230,33 +257,47 @@ export function createTerrainAndOcean(): EnvironmentObjects {
         float dWest = max(0.0, p.x - westS);
         float dEast = max(0.0, eastS - p.x);
         float shoreDist = min(dWest, dEast);
-        float shallowMask = 1.0 - smoothstep(0.0, 26.0, shoreDist);
+        float shallowMask = 1.0 - smoothstep(0.0, 32.0, shoreDist);
+
+        // Subtle animated shallow underwater caustics
+        float caustic = pow(max(0.0, sin(p.x * 0.9 + r1 * 2.0 + uTime * 1.1) * cos(p.y * 0.95 - r2 * 1.8 + uTime * 0.9)), 3.0);
 
         // Base water color blending shallow turquoise and deep ocean teal
-        vec3 waterCol = mix(uDeepColor, uShallowColor, shallowMask * 0.85);
+        vec3 waterCol = mix(uDeepColor, uShallowColor, shallowMask * 0.88);
+        waterCol += vec3(0.08, 0.24, 0.24) * caustic * shallowMask * 0.45;
+
+        // Subsurface sunlit turquoise scattering through wave crests
+        float sss = pow(max(0.0, dot(V, -L + N * 0.45)), 3.0) * vCrest;
+        waterCol += vec3(0.11, 0.46, 0.44) * sss * 0.72;
 
         // Fresnel reflection of warm African golden sky
-        float fresnel = pow(1.0 - max(0.0, dot(N, V)), 3.6);
-        waterCol = mix(waterCol, uSkyHorizon * 1.08, fresnel * 0.68);
+        float fresnel = pow(1.0 - max(0.0, dot(N, V)), 3.4);
+        waterCol = mix(waterCol, uSkyHorizon * 1.12, fresnel * 0.7);
 
         // Broad golden solar reflection path + sparkling wave glints
         vec3 H = normalize(L + V);
-        float specBroad = pow(max(0.0, dot(N, H)), 24.0);
-        float specSharp = pow(max(0.0, dot(N, H)), 220.0);
-        waterCol += uGlintColor * (specBroad * 0.42 + specSharp * 1.95);
+        float specBroad = pow(max(0.0, dot(N, H)), 22.0);
+        float specSharp = pow(max(0.0, dot(N, H)), 190.0);
+        float sparkle = smoothstep(0.72, 0.98, abs(r1 * r2)) * pow(max(0.0, dot(N, H)), 12.0);
+        waterCol += uGlintColor * (specBroad * 0.45 + specSharp * 2.2 + sparkle * 0.95);
 
-        // Animated shoreline breaking foam ribbons
-        float foamBand = sin(shoreDist * 1.65 - uTime * 2.1 + r1 * 1.4) * 0.5 + 0.5;
-        float nearFoam = (1.0 - smoothstep(0.0, 3.8, shoreDist)) * 0.72;
-        float surfLine = (1.0 - smoothstep(0.0, 8.5, shoreDist)) * smoothstep(0.72, 0.96, foamBand) * 0.42;
-        waterCol = mix(waterCol, vec3(0.95, 0.92, 0.86), clamp(nearFoam + surfLine, 0.0, 0.78));
+        // Rolling open-bay whitecaps along steep wave crests
+        float whitecap = vCrest * smoothstep(0.18, 0.65, r1 * 0.65 + r2 * 0.55) * 0.55;
+
+        // Multi-ribbon animated shoreline breaking surf foam
+        float foamBand1 = sin(shoreDist * 1.45 - uTime * 2.4 + r1 * 1.6) * 0.5 + 0.5;
+        float foamBand2 = sin(shoreDist * 2.4 - uTime * 3.1 + r2 * 1.8) * 0.5 + 0.5;
+        float nearFoam = (1.0 - smoothstep(0.0, 4.6, shoreDist)) * 0.82;
+        float surfLine = (1.0 - smoothstep(0.0, 12.0, shoreDist)) * (smoothstep(0.68, 0.95, foamBand1) * 0.52 + smoothstep(0.76, 0.98, foamBand2) * 0.32);
+        vec3 foamColor = mix(vec3(0.92, 0.95, 0.94), uGlintColor, 0.16);
+        waterCol = mix(waterCol, foamColor, clamp(nearFoam + surfLine + whitecap, 0.0, 0.86));
 
         // Exponential fog matching horizon seamlessly
         float dist = length(cameraPosition - vWorldPos);
         float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
         waterCol = mix(waterCol, uFogColor, clamp(fogFactor, 0.0, 1.0));
 
-        float alpha = mix(0.84, 0.97, clamp(shoreDist / 12.0, 0.0, 1.0));
+        float alpha = mix(0.84, 0.97, clamp(shoreDist / 10.0, 0.0, 1.0));
         gl_FragColor = vec4(waterCol, alpha);
       }
     `,
@@ -330,13 +371,19 @@ export function createTerrainAndOcean(): EnvironmentObjects {
         col += uGlowColor * pow(sunAmt, 5.0) * 0.45;
         col += uGlowColor * pow(sunAmt, 64.0) * 0.85;
 
-        // Soft drifting coastal clouds above horizon
-        if (d.y > 0.025) {
-          vec2 cloudUv = d.xz / (d.y + 0.14) * 1.45 + vec2(uTime * 0.008, uTime * 0.004);
-          float c = fbm(cloudUv);
-          float cloudMask = smoothstep(0.46, 0.78, c) * smoothstep(0.025, 0.18, d.y) * (1.0 - smoothstep(0.58, 0.96, d.y));
-          vec3 cloudCol = mix(uHorizonColor * 1.06, uGlowColor * 1.12, pow(sunAmt, 2.0));
-          col = mix(col, cloudCol, cloudMask * 0.52);
+        // Layered drifting coastal clouds (low sunlit cumulus + high wispy cirrus)
+        if (d.y > 0.02) {
+          vec2 cloudUvLow = d.xz / (d.y + 0.14) * 1.4 + vec2(uTime * 0.011, uTime * 0.005);
+          float cLow = fbm(cloudUvLow);
+          float lowMask = smoothstep(0.45, 0.78, cLow) * smoothstep(0.02, 0.16, d.y) * (1.0 - smoothstep(0.55, 0.94, d.y));
+          float lowRim = smoothstep(0.42, 0.62, cLow) * pow(sunAmt, 1.5);
+          vec3 cloudColLow = mix(uHorizonColor * 1.04, uGlowColor * 1.25, pow(sunAmt, 1.8) + lowRim * 0.35);
+          col = mix(col, cloudColLow, lowMask * 0.56);
+
+          vec2 cloudUvHigh = d.xz / (d.y + 0.25) * 2.6 + vec2(uTime * 0.006, -uTime * 0.003);
+          float cHigh = fbm(cloudUvHigh + vec2(4.2, 1.7));
+          float highMask = smoothstep(0.58, 0.86, cHigh) * smoothstep(0.12, 0.34, d.y) * (1.0 - smoothstep(0.68, 0.98, d.y));
+          col = mix(col, mix(uGlowColor, vec3(1.0, 0.95, 0.9), 0.4), highMask * 0.28);
         }
 
         // Below horizon blends softly to horizon fog

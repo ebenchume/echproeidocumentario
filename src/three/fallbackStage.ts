@@ -200,6 +200,321 @@ export function drawCoverImage(
   ctx.restore();
 }
 
+function drawSwayingPalmSilhouette(
+  ctx: CanvasRenderingContext2D,
+  baseX: number,
+  baseY: number,
+  height: number,
+  leanDir: 1 | -1,
+  elapsed: number,
+  phase: number,
+) {
+  const sway = Math.sin(elapsed * 1.35 + phase) * height * 0.045;
+  const topX = baseX + leanDir * height * 0.16 + sway;
+  const topY = baseY - height;
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(14, 16, 18, 0.42)';
+  ctx.fillStyle = 'rgba(14, 16, 18, 0.4)';
+  ctx.lineCap = 'round';
+
+  // Curved slender trunk
+  ctx.lineWidth = Math.max(3, height * 0.032);
+  ctx.beginPath();
+  ctx.moveTo(baseX, baseY);
+  ctx.quadraticCurveTo(
+    baseX + leanDir * height * 0.04 + sway * 0.4,
+    baseY - height * 0.55,
+    topX,
+    topY,
+  );
+  ctx.stroke();
+
+  // Swaying arching palm fronds
+  const frondAngles = [-2.5, -2.0, -1.4, -0.7, -0.15, 0.4, 0.95, 2.9];
+  for (let i = 0; i < frondAngles.length; i++) {
+    const a = frondAngles[i] + Math.sin(elapsed * 1.9 + phase + i * 0.8) * 0.09;
+    const len = height * (0.28 + (i % 3) * 0.055);
+    const fx = topX + Math.cos(a) * len;
+    const fy = topY + Math.sin(a) * len + len * 0.22;
+    const cx = topX + Math.cos(a) * len * 0.55;
+    const cy = topY + Math.sin(a) * len * 0.55 - len * 0.16;
+
+    ctx.lineWidth = Math.max(1.8, height * 0.015);
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.quadraticCurveTo(cx, cy, fx, fy);
+    ctx.stroke();
+
+    // Subtle frond leaflet feather silhouette
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.quadraticCurveTo(cx, cy - height * 0.018, fx, fy);
+    ctx.quadraticCurveTo(cx, cy + height * 0.032, topX, topY);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawMovingDhow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  dir: 1 | -1,
+  elapsed: number,
+  phase: number,
+) {
+  const bob = Math.sin(elapsed * 1.7 + phase) * size * 0.05;
+  const tilt = Math.sin(elapsed * 1.25 + phase) * 0.06;
+  const billow = Math.sin(elapsed * 3.1 + phase) * size * 0.08;
+
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.scale(dir, 1);
+  ctx.rotate(tilt);
+
+  // Subtle trailing wake ripple
+  ctx.strokeStyle = 'rgba(240, 245, 240, 0.24)';
+  ctx.lineWidth = Math.max(1, size * 0.025);
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.55, size * 0.08);
+  ctx.quadraticCurveTo(-size * 1.05, size * 0.11, -size * 1.65, size * 0.06);
+  ctx.stroke();
+
+  // Tapered wooden hull
+  ctx.fillStyle = 'rgba(22, 18, 16, 0.62)';
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.58, -size * 0.08);
+  ctx.lineTo(size * 0.68, -size * 0.06);
+  ctx.quadraticCurveTo(size * 0.45, size * 0.14, 0, size * 0.14);
+  ctx.quadraticCurveTo(-size * 0.48, size * 0.12, -size * 0.58, -size * 0.08);
+  ctx.fill();
+
+  // Mast
+  ctx.strokeStyle = 'rgba(28, 22, 18, 0.65)';
+  ctx.lineWidth = Math.max(1.2, size * 0.032);
+  ctx.beginPath();
+  ctx.moveTo(size * 0.05, -size * 0.05);
+  ctx.lineTo(size * 0.16, -size * 0.85);
+  ctx.stroke();
+
+  // Billowing animated triangular lateen sail
+  ctx.fillStyle = 'rgba(248, 236, 212, 0.72)';
+  ctx.beginPath();
+  ctx.moveTo(size * 0.46, -size * 0.22);
+  ctx.quadraticCurveTo(size * 0.26 + billow, -size * 0.68, -size * 0.16, -size * 1.12);
+  ctx.quadraticCurveTo(-size * 0.08 + billow * 0.7, -size * 0.52, -size * 0.34, -size * 0.14);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawLeapingDolphin2D(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  waterY: number,
+  span: number,
+  height: number,
+  cycle: number,
+) {
+  if (cycle < 0.48) {
+    const u = cycle / 0.48;
+    const dx = x + (u - 0.5) * span;
+    const dy = waterY - 4 * u * (1 - u) * height + height * 0.08;
+    const pitch = -Math.atan((4 * (1 - 2 * u) * height) / span);
+    const s = Math.max(8, span * 0.22);
+
+    ctx.save();
+    ctx.translate(dx, dy);
+    ctx.rotate(pitch);
+    ctx.fillStyle = 'rgba(30, 52, 66, 0.76)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, s * 0.52, s * 0.17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Dorsal fin
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.05, -s * 0.14);
+    ctx.quadraticCurveTo(-s * 0.18, -s * 0.36, -s * 0.26, -s * 0.12);
+    ctx.fill();
+    // Fluke tail
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.46, 0);
+    ctx.lineTo(-s * 0.66, -s * 0.18);
+    ctx.lineTo(-s * 0.6, 0);
+    ctx.lineTo(-s * 0.66, s * 0.16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Water splash rings on exit & re-entry
+  const ringT = cycle >= 0.45 && cycle < 0.78 ? (cycle - 0.45) / 0.33 : cycle < 0.2 ? cycle / 0.2 : -1;
+  if (ringT >= 0) {
+    const rx = cycle >= 0.45 ? x + span * 0.5 : x - span * 0.5;
+    ctx.save();
+    ctx.strokeStyle = `rgba(235, 246, 245, ${(1 - ringT) * 0.62})`;
+    ctx.lineWidth = Math.max(1.2, span * 0.02);
+    ctx.beginPath();
+    ctx.ellipse(rx, waterY, span * (0.08 + ringT * 0.28), span * (0.025 + ringT * 0.075), 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawWalkingPerson2D(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  groundY: number,
+  height: number,
+  dir: 1 | -1,
+  elapsed: number,
+  phase: number,
+) {
+  const stride = Math.sin(elapsed * 5.6 + phase) * 0.42;
+  const bob = Math.abs(Math.sin(elapsed * 5.6 + phase)) * height * 0.05;
+  ctx.save();
+  ctx.translate(x, groundY - bob);
+  ctx.scale(dir, 1);
+  ctx.strokeStyle = 'rgba(18, 16, 18, 0.66)';
+  ctx.fillStyle = 'rgba(18, 16, 18, 0.66)';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(1.6, height * 0.09);
+
+  // Legs
+  ctx.beginPath();
+  ctx.moveTo(0, -height * 0.42);
+  ctx.lineTo(Math.sin(stride) * height * 0.26, 0);
+  ctx.moveTo(0, -height * 0.42);
+  ctx.lineTo(-Math.sin(stride) * height * 0.26, 0);
+  ctx.stroke();
+
+  // Torso
+  ctx.beginPath();
+  ctx.moveTo(0, -height * 0.4);
+  ctx.lineTo(0, -height * 0.78);
+  ctx.stroke();
+
+  // Arms swinging
+  ctx.lineWidth = Math.max(1.3, height * 0.07);
+  ctx.beginPath();
+  ctx.moveTo(0, -height * 0.72);
+  ctx.lineTo(-Math.sin(stride) * height * 0.2, -height * 0.46);
+  ctx.moveTo(0, -height * 0.72);
+  ctx.lineTo(Math.sin(stride) * height * 0.2, -height * 0.46);
+  ctx.stroke();
+
+  // Head
+  ctx.beginPath();
+  ctx.arc(0, -height * 0.89, height * 0.11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTalkingPair2D(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  groundY: number,
+  height: number,
+  elapsed: number,
+  phase: number,
+) {
+  const turn = Math.sin(elapsed * 1.4 + phase);
+  const gap = height * 0.68;
+  const drawSpeaker = (sx: number, facing: 1 | -1, talking: boolean) => {
+    const gesture = talking ? Math.sin(elapsed * 5.2 + phase) * 0.35 : 0;
+    ctx.save();
+    ctx.translate(sx, groundY);
+    ctx.scale(facing, 1);
+    ctx.strokeStyle = 'rgba(20, 16, 16, 0.7)';
+    ctx.fillStyle = 'rgba(20, 16, 16, 0.7)';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(1.6, height * 0.09);
+    // Legs
+    ctx.beginPath();
+    ctx.moveTo(-height * 0.06, -height * 0.42);
+    ctx.lineTo(-height * 0.1, 0);
+    ctx.moveTo(height * 0.06, -height * 0.42);
+    ctx.lineTo(height * 0.1, 0);
+    ctx.stroke();
+    // Torso
+    ctx.beginPath();
+    ctx.moveTo(0, -height * 0.4);
+    ctx.lineTo(0, -height * 0.78);
+    ctx.stroke();
+    // Expressive gesturing arm
+    ctx.lineWidth = Math.max(1.3, height * 0.068);
+    ctx.beginPath();
+    ctx.moveTo(0, -height * 0.7);
+    ctx.lineTo(height * (talking ? 0.28 : 0.14), -height * (0.52 + Math.max(0, gesture) * 0.35));
+    ctx.stroke();
+    // Head
+    ctx.beginPath();
+    ctx.arc(0, -height * 0.89 + (talking ? Math.sin(elapsed * 6) * height * 0.015 : 0), height * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  drawSpeaker(x - gap * 0.5, 1, turn >= 0);
+  drawSpeaker(x + gap * 0.5, -1, turn < 0);
+
+  // Subtle animated golden speech-wave arcs floating between speakers
+  const life = (elapsed * 0.75 + phase) % 1;
+  ctx.save();
+  ctx.strokeStyle = `rgba(255, 224, 162, ${Math.sin(life * Math.PI) * 0.55})`;
+  ctx.lineWidth = Math.max(1.2, height * 0.032);
+  ctx.beginPath();
+  ctx.arc(
+    x + (turn >= 0 ? -gap * 0.15 : gap * 0.15),
+    groundY - height * 0.92 - life * height * 0.28,
+    height * (0.08 + life * 0.18),
+    -Math.PI * 0.75,
+    -Math.PI * 0.25,
+  );
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBoundingAntelope2D(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  groundY: number,
+  size: number,
+  elapsed: number,
+  phase: number,
+) {
+  const hop = Math.pow(Math.abs(Math.sin(elapsed * 4.4 + phase)), 0.85) * size * 0.68;
+  const legSpread = Math.sin(elapsed * 4.4 + phase) * 0.55;
+  ctx.save();
+  ctx.translate(x, groundY - size * 0.55 - hop);
+  ctx.rotate(-Math.cos(elapsed * 4.4 + phase) * 0.2);
+  ctx.fillStyle = 'rgba(30, 22, 16, 0.58)';
+  ctx.strokeStyle = 'rgba(30, 22, 16, 0.58)';
+  ctx.lineWidth = Math.max(1.2, size * 0.09);
+  ctx.lineCap = 'round';
+  // Body
+  ctx.beginPath();
+  ctx.ellipse(0, 0, size * 0.48, size * 0.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Neck & head
+  ctx.beginPath();
+  ctx.moveTo(size * 0.34, -size * 0.05);
+  ctx.lineTo(size * 0.56, -size * 0.42);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(size * 0.62, -size * 0.46, size * 0.11, 0, Math.PI * 2);
+  ctx.fill();
+  // Legs bounding
+  ctx.beginPath();
+  ctx.moveTo(size * 0.3, size * 0.1);
+  ctx.lineTo(size * (0.3 + Math.sin(legSpread) * 0.32), size * 0.58);
+  ctx.moveTo(-size * 0.3, size * 0.1);
+  ctx.lineTo(-size * (0.3 + Math.sin(legSpread) * 0.32), size * 0.58);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawAtmosphericOverlays(
   ctx: CanvasRenderingContext2D,
   cw: number,
@@ -208,7 +523,31 @@ export function drawAtmosphericOverlays(
   tint: string,
   rayColor: string,
   hasBirds: boolean,
+  chapterId = 11,
 ): void {
+  const isWaterChapter = [2, 4, 5, 6, 7, 8, 10, 11, 12].includes(chapterId);
+  const isWildlifeChapter = [1, 2, 3, 4, 7].includes(chapterId);
+  const isBusyCity = [10, 11, 12].includes(chapterId);
+  const isFireChapter = [1, 3, 4].includes(chapterId);
+  const hasPeopleScene = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12].includes(chapterId);
+
+  // Subtle drifting layered golden-hour cloud wisps near upper sky
+  ctx.save();
+  for (let i = 0; i < 4; i++) {
+    const cx = (((elapsed * (0.008 + i * 0.0025) + i * 0.28) % 1.35) - 0.18) * cw;
+    const cy = ch * (0.1 + (i % 3) * 0.085);
+    const rw = cw * (0.14 + (i % 2) * 0.06);
+    const rh = ch * 0.04;
+    const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rw);
+    cg.addColorStop(0, 'rgba(255, 232, 198, 0.085)');
+    cg.addColorStop(1, 'rgba(255, 232, 198, 0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
   // Subtle sweeping volumetric golden-hour sun rays
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
@@ -242,30 +581,110 @@ export function drawAtmosphericOverlays(
   ctx.fillStyle = sunGrad;
   ctx.fillRect(0, 0, cw, ch);
 
-  // Delicate animated coastal wave shimmer near bottom third
-  ctx.save();
-  for (let i = 0; i < 6; i++) {
-    const sy = ch * (0.72 + i * 0.042);
-    const sx = ((elapsed * (0.018 + i * 0.004) + i * 0.27) % 1.2 - 0.1) * cw;
-    const sw = cw * (0.08 + (i % 3) * 0.04);
-    const alpha = 0.03 + Math.sin(elapsed * 2.2 + i * 1.6) * 0.02;
-    ctx.fillStyle = `rgba(255, 224, 166, ${Math.max(0, alpha)})`;
-    ctx.fillRect(sx, sy, sw, Math.max(1.5, ch * 0.0028));
+  // Realistic layered rolling ocean wave crests, whitecaps & golden shimmer
+  if (isWaterChapter) {
+    ctx.save();
+    for (let row = 0; row < 5; row++) {
+      const baseY = ch * (0.68 + row * 0.056);
+      const amp = ch * (0.004 + row * 0.0014);
+      const speed = 1.2 + row * 0.35;
+      ctx.strokeStyle = `rgba(255, 232, 186, ${0.07 + row * 0.014})`;
+      ctx.lineWidth = Math.max(1.2, ch * 0.0022);
+      ctx.beginPath();
+      for (let px = 0; px <= cw; px += Math.max(18, cw / 36)) {
+        const wy =
+          baseY +
+          Math.sin(px * 0.012 + elapsed * speed + row * 1.3) * amp +
+          Math.cos(px * 0.026 - elapsed * (speed * 0.7)) * amp * 0.45;
+        if (px === 0) ctx.moveTo(px, wy);
+        else ctx.lineTo(px, wy);
+      }
+      ctx.stroke();
+    }
+    for (let i = 0; i < 9; i++) {
+      const sy = ch * (0.69 + (i % 5) * 0.048);
+      const sx = ((elapsed * (0.022 + i * 0.004) + i * 0.21) % 1.25 - 0.12) * cw;
+      const sw = cw * (0.05 + (i % 3) * 0.032);
+      const alpha = 0.045 + Math.sin(elapsed * 2.6 + i * 1.6) * 0.03;
+      ctx.fillStyle = `rgba(255, 236, 198, ${Math.max(0, alpha)})`;
+      ctx.fillRect(sx, sy, sw, Math.max(1.5, ch * 0.0028));
+    }
+    ctx.restore();
+
+    // Sailing dhows with animated billowing sails gliding across bay horizon
+    const dhow1X = (((elapsed * 0.018 + 0.15) % 1.24) - 0.12) * cw;
+    drawMovingDhow(ctx, dhow1X, ch * 0.65, ch * 0.072, 1, elapsed, 0.3);
+    const dhow2X = (1.12 - ((elapsed * 0.013 + 0.48) % 1.24)) * cw;
+    drawMovingDhow(ctx, dhow2X, ch * 0.62, ch * 0.054, -1, elapsed, 1.9);
+
+    // Leaping dolphins arcing over the bay water with circular splash rings
+    const dCycle1 = ((elapsed + 0.4) % 5.4) / 5.4;
+    drawLeapingDolphin2D(ctx, cw * 0.34, ch * 0.72, cw * 0.1, ch * 0.085, dCycle1);
+    const dCycle2 = ((elapsed + 2.8) % 6.2) / 6.2;
+    drawLeapingDolphin2D(ctx, cw * 0.66, ch * 0.76, cw * 0.095, ch * 0.078, dCycle2);
   }
-  ctx.restore();
+
+  // Swaying realistic coastal palms framing screen edges subtly
+  if (isWaterChapter) {
+    drawSwayingPalmSilhouette(ctx, cw * 0.035, ch * 0.99, ch * 0.34, 1, elapsed, 0.2);
+    drawSwayingPalmSilhouette(ctx, cw * 0.97, ch * 0.99, ch * 0.3, -1, elapsed, 1.7);
+  }
+
+  // Bounding savanna antelope silhouettes on early origins / village chapters
+  if (isWildlifeChapter) {
+    const a1x = (((elapsed * 0.042 + 0.1) % 1.2) - 0.1) * cw;
+    drawBoundingAntelope2D(ctx, a1x, ch * 0.72, ch * 0.042, elapsed, 0.4);
+    const a2x = (((elapsed * 0.038 + 0.22) % 1.2) - 0.1) * cw;
+    drawBoundingAntelope2D(ctx, a2x, ch * 0.735, ch * 0.036, elapsed, 1.7);
+  }
+
+  // Busy city traffic glow streams (warm headlights & crimson taillights) along Marginal
+  if (isBusyCity) {
+    ctx.save();
+    for (let i = 0; i < 8; i++) {
+      const dir: 1 | -1 = i % 2 === 0 ? 1 : -1;
+      const laneY = ch * (dir === 1 ? 0.785 : 0.805);
+      const raw = (elapsed * (0.075 + (i % 3) * 0.018) + i * 0.17) % 1.2;
+      const cx = (dir === 1 ? raw - 0.1 : 1.1 - raw) * cw;
+      const beamW = cw * 0.022;
+      ctx.fillStyle = dir === 1 ? 'rgba(255, 232, 162, 0.65)' : 'rgba(240, 82, 62, 0.62)';
+      ctx.beginPath();
+      ctx.ellipse(cx, laneY, beamW, Math.max(1.8, ch * 0.0038), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Walking & talking people silhouettes gracefully animating in the foreground promenade
+  if (hasPeopleScene) {
+    const groundY = ch * 0.84;
+    const pSize = ch * 0.058;
+    const w1x = (((elapsed * 0.028 + 0.14) % 1.18) - 0.09) * cw;
+    drawWalkingPerson2D(ctx, w1x, groundY, pSize, 1, elapsed, 0.2);
+    const w2x = (1.09 - ((elapsed * 0.024 + 0.56) % 1.18)) * cw;
+    drawWalkingPerson2D(ctx, w2x, groundY + ch * 0.012, pSize * 0.94, -1, elapsed, 1.5);
+    if (isBusyCity || chapterId === 9) {
+      const w3x = (((elapsed * 0.032 + 0.62) % 1.18) - 0.09) * cw;
+      drawWalkingPerson2D(ctx, w3x, groundY + ch * 0.008, pSize * 0.96, 1, elapsed, 2.4);
+    }
+    drawTalkingPair2D(ctx, cw * 0.16, groundY + ch * 0.015, pSize * 1.04, elapsed, 0.9);
+    if (isBusyCity || chapterId === 7 || chapterId === 9) {
+      drawTalkingPair2D(ctx, cw * 0.82, groundY + ch * 0.01, pSize, elapsed, 2.6);
+    }
+  }
 
   // Animated gliding coastal seabird silhouettes
   if (hasBirds) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(28, 22, 18, 0.52)';
+    ctx.strokeStyle = 'rgba(28, 22, 18, 0.54)';
     ctx.lineWidth = Math.max(1.2, cw * 0.0014);
     ctx.lineCap = 'round';
-    for (let i = 0; i < 5; i++) {
-      const progress = ((elapsed * (0.022 + i * 0.004) + i * 0.23) % 1.28) - 0.14;
+    for (let i = 0; i < 8; i++) {
+      const progress = ((elapsed * (0.022 + i * 0.0038) + i * 0.17) % 1.28) - 0.14;
       const bx = progress * cw;
-      const by = ch * (0.14 + (i % 3) * 0.075) + Math.sin(elapsed * 1.1 + i * 2.1) * (ch * 0.018);
-      const wingSpan = cw * (0.007 + (i % 3) * 0.0028);
-      const flap = Math.sin(elapsed * (5.2 + i * 0.5) + i * 1.7) * wingSpan * 0.55;
+      const by = ch * (0.12 + (i % 4) * 0.068) + Math.sin(elapsed * 1.15 + i * 2.1) * (ch * 0.018);
+      const wingSpan = cw * (0.0068 + (i % 3) * 0.0028);
+      const flap = Math.sin(elapsed * (5.2 + i * 0.45) + i * 1.7) * wingSpan * 0.58;
       ctx.beginPath();
       ctx.moveTo(bx - wingSpan, by - flap);
       ctx.quadraticCurveTo(bx - wingSpan * 0.45, by - wingSpan * 0.45, bx, by);
@@ -275,14 +694,17 @@ export function drawAtmosphericOverlays(
     ctx.restore();
   }
 
-  // Drifting golden atmospheric motes / embers
+  // Drifting golden atmospheric motes / warm campfire sparks
   ctx.save();
-  for (let i = 0; i < 38; i++) {
+  const moteCount = isFireChapter ? 54 : 38;
+  for (let i = 0; i < moteCount; i++) {
     const mx = (((i * 0.173) + elapsed * (0.008 + (i % 5) * 0.003)) % 1) * cw;
-    const my = ((((i * 0.319) - elapsed * (0.006 + (i % 3) * 0.0025)) % 1) + 1) % 1 * ch;
-    const twinkle = 0.55 + Math.sin(elapsed * 1.9 + i * 0.9) * 0.45;
+    const my = ((((i * 0.319) - elapsed * (isFireChapter ? 0.016 : 0.006 + (i % 3) * 0.0025)) % 1) + 1) % 1 * ch;
+    const twinkle = 0.55 + Math.sin(elapsed * 2.2 + i * 0.9) * 0.45;
     const r = (1.1 + (i % 4) * 0.72) * (cw / 1280);
-    ctx.fillStyle = `rgba(255, 224, 168, ${(0.12 + (i % 4) * 0.055) * twinkle})`;
+    ctx.fillStyle = isFireChapter
+      ? `rgba(255, 178, 92, ${(0.18 + (i % 4) * 0.08) * twinkle})`
+      : `rgba(255, 224, 168, ${(0.12 + (i % 4) * 0.055) * twinkle})`;
     ctx.beginPath();
     ctx.arc(mx, my, r, 0, Math.PI * 2);
     ctx.fill();
@@ -432,6 +854,7 @@ export function createCinematicFallbackStage(
       motion.tint,
       motion.rayColor,
       motion.hasBirds,
+      chapter.id,
     );
   };
 

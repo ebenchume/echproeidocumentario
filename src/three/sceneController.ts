@@ -12,6 +12,7 @@ import {
   createTerrainAndOcean,
   eastShoreX,
   groundHeightAt,
+  oceanHeightAt,
   WATER_LEVEL,
   westShoreX,
 } from './terrainAndOcean';
@@ -20,25 +21,38 @@ import {
   createBaobabTree,
   createBoulderCluster,
   createCampfire,
+  createCoastalShrub,
   createCoconutPalm,
   createColonialBuilding,
   createColonialChurch,
   createDhowBoat,
+  createDolphin,
   createDugoutCanoe,
   createFishingBoat,
+  createFlutteringFlag,
   createHumanFigure,
   createIronBloomery,
+  createJumpingFish,
   createMarketStall,
   createMaxixeFerry,
   createModernBuilding,
   createRondavelHut,
+  createSavannaAntelope,
   createSeabird,
   createStreetLamp,
+  createTalkingPair,
   createVehicle,
+  type AnimatedAntelope,
   type AnimatedBird,
   type AnimatedDhow,
+  type AnimatedDolphin,
   type AnimatedFire,
+  type AnimatedFish,
+  type AnimatedFlag,
+  type AnimatedFoliage,
   type AnimatedPalm,
+  type AnimatedSail,
+  type AnimatedTalker,
   type AnimatedWalker,
 } from './models';
 
@@ -254,36 +268,64 @@ export function createDocumentaryScene(
 
   // Animated registries
   const palms: AnimatedPalm[] = [];
+  const foliages: AnimatedFoliage[] = [];
   const fires: AnimatedFire[] = [];
   const dhows: AnimatedDhow[] = [];
+  const sails: AnimatedSail[] = [];
+  const flags: AnimatedFlag[] = [];
   const birds: AnimatedBird[] = [];
+  const dolphins: AnimatedDolphin[] = [];
+  const leapingFish: AnimatedFish[] = [];
+  const antelopes: AnimatedAntelope[] = [];
   const walkers: AnimatedWalker[] = [];
+  const talkers: AnimatedTalker[] = [];
   const vehicles: Array<{ group: THREE.Group; laneX: number; speed: number; dir: 1 | -1; z: number }> = [];
-  const fishingBoats: Array<{ group: THREE.Group; baseY: number; phase: number }> = [];
+  const fishingBoats: Array<{ group: THREE.Group; baseX: number; baseZ: number; phase: number; speed: number; range: number }> = [];
   const risingModernItems: Array<{ obj: THREE.Object3D; baseY: number; delay: number }> = [];
 
-  // Permanent coastal palms & savanna ridge foliage
+  // Permanent coastal palms, tropical shrubs & savanna ridge foliage
   const naturalGroup = new THREE.Group();
   scene.add(naturalGroup);
 
-  // Western inland rolling hill acacias (instanced/grouped sparsely for organic skyline)
-  for (let i = 0; i < 22; i++) {
-    const z = -98 + i * 9.5;
-    const x = westShoreX(z) - 52 - (i % 4) * 14 - Math.sin(i * 1.9) * 8;
+  // Western inland rolling hill acacias with wind-swaying canopies
+  for (let i = 0; i < 28; i++) {
+    const z = -102 + i * 7.8;
+    const x = westShoreX(z) - 50 - (i % 4) * 14 - Math.sin(i * 1.9) * 8;
     const y = groundHeightAt(x, z);
-    const ac = createAcaciaTree(0.95 + (i % 3) * 0.25);
+    const ac = createAcaciaTree(0.92 + (i % 3) * 0.25);
     ac.position.set(x, y - 0.15, z);
     ac.rotation.y = i * 1.3;
     naturalGroup.add(ac);
+    if (ac.userData.swayCanopy) {
+      foliages.push({ canopy: ac.userData.swayCanopy as THREE.Group, phase: i * 0.7, amp: 0.045 });
+    }
+  }
+
+  // Coastal tropical shrubs / mangrove clusters framing the western & eastern shores
+  for (let i = 0; i < 24; i++) {
+    const z = -92 + i * 8.1;
+    const onWest = i % 2 === 0;
+    const x = onWest
+      ? westShoreX(z) - 18 - (i % 3) * 5
+      : eastShoreX(z) + 3.5 + (i % 3) * 4.5;
+    const y = groundHeightAt(x, z);
+    if (y > 0.35) {
+      const sh = createCoastalShrub(0.9 + (i % 3) * 0.32);
+      sh.position.set(x, y - 0.1, z);
+      naturalGroup.add(sh);
+      if (sh.userData.swayCanopy) {
+        foliages.push({ canopy: sh.userData.swayCanopy as THREE.Group, phase: i * 0.9, amp: 0.07 });
+      }
+    }
   }
 
   // Eastern Inhambane peninsula tropical coconut palms
-  for (let i = 0; i < 34; i++) {
-    const z = -88 + i * 5.6;
+  for (let i = 0; i < 38; i++) {
+    const z = -92 + i * 5.1;
     const x = eastShoreX(z) + 5 + (i % 3) * 7 + Math.sin(i * 2.3) * 3;
     const y = groundHeightAt(x, z);
     if (y > 0.3) {
-      const p = createCoconutPalm(7.2 + (i % 4) * 1.4, 0.12 + (i % 2) * 0.06, i * 0.7);
+      const p = createCoconutPalm(7.2 + (i % 4) * 1.5, 0.12 + (i % 2) * 0.06, i * 0.7);
       p.group.position.set(x, y - 0.12, z);
       p.group.rotation.y = i * 1.7;
       naturalGroup.add(p.group);
@@ -292,17 +334,81 @@ export function createDocumentaryScene(
   }
 
   // Graceful soaring seabirds over Inhambane Bay
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 18; i++) {
     const b = createSeabird();
     scene.add(b.group);
     birds.push({
       ...b,
-      center: new THREE.Vector3(24 + (i % 4) * 18, 0, -40 + i * 7),
+      center: new THREE.Vector3(20 + (i % 5) * 16, 0, -52 + i * 6.2),
       radiusX: 16 + (i % 3) * 8,
       radiusZ: 12 + (i % 2) * 9,
-      speed: 0.22 + (i % 4) * 0.05,
+      speed: 0.22 + (i % 4) * 0.055,
+      phase: i * 0.95,
+      altitude: 13 + (i % 5) * 3.4,
+    });
+  }
+
+  // Leaping Indian Ocean dolphins arcing across Inhambane Bay with water splash rings
+  const dolphinCoords: Array<[number, number, number, number, number, number]> = [
+    [24, 10, 0.78, 0.62, 5.2, 3.6],
+    [34, -8, -0.45, 0.89, 5.8, 3.4],
+    [48, 20, 0.85, -0.52, 6.2, 3.9],
+    [58, -18, -0.68, -0.73, 5.5, 3.5],
+    [18, 28, 0.65, -0.76, 6.0, 3.2],
+    [42, 4, 0.92, 0.38, 4.9, 3.8],
+  ];
+  for (let i = 0; i < dolphinCoords.length; i++) {
+    const [cx, cz, dx, dz, period, height] = dolphinCoords[i];
+    const dol = createDolphin(i * 1.15);
+    scene.add(dol.group, dol.splashRing);
+    dolphins.push({
+      group: dol.group,
+      tail: dol.tail,
+      splashRing: dol.splashRing,
+      centerX: cx,
+      centerZ: cz,
+      dirX: dx,
+      dirZ: dz,
+      jumpPeriod: period,
+      jumpHeight: height,
+      jumpSpan: 11.5,
+      phase: i * 1.37,
+    });
+  }
+
+  // Schools of shimmering silver fish jumping out of the shallow turquoise bay
+  for (let i = 0; i < 12; i++) {
+    const fz = -46 + i * 9.5;
+    const fx = westShoreX(fz) + 12 + (i % 4) * 7.5;
+    const fish = createJumpingFish();
+    scene.add(fish.group, fish.splashRing);
+    leapingFish.push({
+      group: fish.group,
+      splashRing: fish.splashRing,
+      centerX: fx,
+      centerZ: fz,
+      angle: i * 1.25,
+      jumpPeriod: 3.1 + (i % 4) * 0.55,
+      phase: i * 0.83,
+    });
+  }
+
+  // Bounding savanna antelopes / impalas leaping across the western hills (pre-modern wildlife)
+  const wildlifeGroup = new THREE.Group();
+  scene.add(wildlifeGroup);
+  for (let i = 0; i < 8; i++) {
+    const ant = createSavannaAntelope();
+    wildlifeGroup.add(ant.group);
+    antelopes.push({
+      group: ant.group,
+      frontLegs: ant.frontLegs,
+      backLegs: ant.backLegs,
+      centerX: -58 - (i % 3) * 14,
+      centerZ: -44 + i * 14,
+      radiusX: 8 + (i % 3) * 3.5,
+      radiusZ: 10 + (i % 2) * 4,
+      speed: 0.42 + (i % 3) * 0.1,
       phase: i * 1.1,
-      altitude: 14 + (i % 5) * 3.2,
     });
   }
 
@@ -318,6 +424,9 @@ export function createDocumentaryScene(
   const baobab = createBaobabTree(textures, 1.18);
   baobab.position.set(c1x - 5.5, groundHeightAt(c1x - 5.5, c1z - 2.5) - 0.15, c1z - 2.5);
   ch1Group.add(baobab);
+  if (baobab.userData.swayCanopy) {
+    foliages.push({ canopy: baobab.userData.swayCanopy as THREE.Group, phase: 0.4, amp: 0.032 });
+  }
 
   const rockOffsets: Array<[number, number, number]> = [
     [c1x + 4.8, c1z - 4.5, 1.45],
@@ -336,7 +445,7 @@ export function createDocumentaryScene(
   ch1Group.add(ch1Fire.group);
   fires.push(ch1Fire.anim);
 
-  // Small band of early hominins beside fire & boulders
+  // Small band of early hominins beside fire & boulders (talking + gesturing)
   const homininPos: Array<[number, number, number, boolean]> = [
     [c1x - 1.5, c1z + 1.2, 1.1, true],
     [c1x + 1.6, c1z + 1.4, -1.3, true],
@@ -354,6 +463,18 @@ export function createDocumentaryScene(
     fig.group.rotation.y = rot;
     ch1Group.add(fig.group);
   }
+  const ch1Talk = createTalkingPair({
+    skinA: '#4c3222',
+    clothA: '#694e38',
+    topA: '#543929',
+    skinB: '#513524',
+    clothB: '#7a593f',
+    topB: '#543929',
+    phase: 0.6,
+  });
+  ch1Talk.group.position.set(c1x + 3.2, groundHeightAt(c1x + 3.2, c1z + 0.8), c1z + 0.8);
+  ch1Group.add(ch1Talk.group);
+  talkers.push(ch1Talk);
 
   // ---------------------------------------------------------------------------
   // CHAPTER 2: FIRST COASTAL PEOPLES (southern beach, x ≈ -12..-19, z = 14..38)
@@ -475,6 +596,41 @@ export function createDocumentaryScene(
   artisan2.group.rotation.y = 1.4;
   ch3Group.add(artisan2.group);
 
+  // Expressive talking Bitonga community pairs & walking villagers in Ch.3–4 / Maxixe Velha
+  const ch3Talk = createTalkingPair({
+    clothA: '#9e5032',
+    topA: '#e3be74',
+    clothB: '#35666e',
+    topB: '#ede1cc',
+    phase: 1.8,
+  });
+  ch3Talk.group.position.set(c3x - 4.4, groundHeightAt(c3x - 4.4, c3z + 2.8), c3z + 2.8);
+  ch3Group.add(ch3Talk.group);
+  talkers.push(ch3Talk);
+
+  for (let i = 0; i < 4; i++) {
+    const wx0 = c3x - 5 + i * 3.8;
+    const wz0 = c3z - 2 + (i % 2) * 8;
+    const wx1 = wx0 + (i % 2 === 0 ? 7 : -7);
+    const wz1 = wz0 + (i % 2 === 0 ? 3 : -3);
+    const vp = createHumanFigure({
+      clothColor: ['#b85835', '#2f6d73', '#d9a441', '#5a4635'][i],
+      topColor: ['#f0e4ce', '#d97848', '#426078', '#c95c34'][i],
+      withBasket: i % 2 === 0,
+    });
+    const y0 = groundHeightAt(wx0, wz0);
+    vp.group.position.set(wx0, y0, wz0);
+    ch3Group.add(vp.group);
+    walkers.push({
+      ...vp,
+      p0: new THREE.Vector3(wx0, y0, wz0),
+      p1: new THREE.Vector3(wx1, groundHeightAt(wx1, wz1), wz1),
+      speed: 0.055 + i * 0.01,
+      phase: i * 1.4,
+      baseY: y0,
+    });
+  }
+
   // ---------------------------------------------------------------------------
   // CHAPTER 4: TRADITIONAL DHOW FLEET IN INHAMBANE BAY
   // ---------------------------------------------------------------------------
@@ -482,12 +638,15 @@ export function createDocumentaryScene(
   scene.add(ch4Group);
 
   const dhowSpecs: Array<[number, number, number, number, number]> = [
-    [36, 4, 0.25, 1.05, 1.5],
-    [54, -14, -0.35, 0.92, 1.15],
-    [22, -26, 0.15, 0.85, 1.3],
-    [68, 22, -0.55, 1.0, 0.95],
-    [42, 34, 0.35, 0.78, 1.25],
-    [16, 18, 0.12, 0.82, 1.05],
+    [36, 4, 0.25, 1.05, 1.85],
+    [54, -14, -0.35, 0.92, 1.45],
+    [22, -26, 0.15, 0.88, 1.6],
+    [68, 22, -0.55, 1.02, 1.3],
+    [42, 34, 0.35, 0.82, 1.55],
+    [16, 18, 0.12, 0.86, 1.35],
+    [62, -2, -0.25, 0.95, 1.7],
+    [28, -42, 0.42, 0.84, 1.4],
+    [76, 8, -0.18, 0.9, 1.5],
   ];
   for (let i = 0; i < dhowSpecs.length; i++) {
     const [dx, dz, rotY, sc, speed] = dhowSpecs[i];
@@ -495,15 +654,17 @@ export function createDocumentaryScene(
     dhow.group.position.set(dx, WATER_LEVEL, dz);
     dhow.group.rotation.y = rotY;
     ch4Group.add(dhow.group);
+    sails.push(dhow.sailAnim);
     dhows.push({
       group: dhow.group,
       sail: dhow.sail,
+      sailAnim: dhow.sailAnim,
       basePos: new THREE.Vector3(dx, WATER_LEVEL, dz),
       baseRotY: rotY,
       speed,
       headingX: Math.sin(rotY),
       headingZ: Math.cos(rotY),
-      range: 28,
+      range: 34,
       phase: i * 1.3,
     });
   }
@@ -663,13 +824,28 @@ export function createDocumentaryScene(
     }
   }
 
-  // Modern Passenger Ferry crossing between Maxixe pier and Inhambane!
+  // Modern Passenger Ferries crossing between Maxixe pier and Inhambane!
   const ferry = createMaxixeFerry();
-  ferry.position.set(46, WATER_LEVEL, pierZ + 8);
-  ferry.rotation.y = Math.PI / 2;
-  modernGroup.add(ferry);
+  ferry.group.position.set(46, WATER_LEVEL, pierZ + 8);
+  ferry.group.rotation.y = Math.PI / 2;
+  modernGroup.add(ferry.group);
+  flags.push(ferry.flagAnim);
 
-  // Colorful traditional fishing boats moored along Maxixe waterfront
+  const ferry2 = createMaxixeFerry();
+  ferry2.group.scale.setScalar(0.76);
+  ferry2.group.position.set(32, WATER_LEVEL, pierZ - 26);
+  ferry2.group.rotation.y = -Math.PI / 2;
+  modernGroup.add(ferry2.group);
+  flags.push(ferry2.flagAnim);
+
+  // Fluttering Mozambican coastal banner on Maxixe passenger pier
+  const pierFlag = createFlutteringFlag('#267355', 10.5, 3.6, 2.0, ['#267355', '#1a1a1a', '#e2b83e', '#f4f0e6']);
+  pierFlag.group.position.set(pierShore + 23.5, 1.85, pierZ - 2.1);
+  modernGroup.add(pierFlag.group);
+  flags.push(pierFlag.flagAnim);
+  registerModernRise(pierFlag.group, 0.36);
+
+  // Colorful traditional fishing boats cruising & bobbing with billowing sails along Maxixe waterfront
   const boatColors: Array<[string, string]> = [
     ['#2a6f85', '#e3b24f'],
     ['#9e3c2c', '#f0e6d2'],
@@ -678,51 +854,80 @@ export function createDocumentaryScene(
     ['#b8502e', '#f4efe6'],
     ['#33666b', '#e5b84b'],
   ];
-  for (let i = 0; i < 8; i++) {
-    const bz = -56 + i * 16.5;
-    const bx = westShoreX(bz) + 7.5 + (i % 3) * 4.2;
+  for (let i = 0; i < 10; i++) {
+    const bz = -62 + i * 14.2;
+    const bx = westShoreX(bz) + 8.5 + (i % 3) * 5.2;
     const [hc, sc] = boatColors[i % boatColors.length];
     const fb = createFishingBoat(hc, sc);
-    fb.position.set(bx, WATER_LEVEL, bz);
-    fb.rotation.y = 0.25 + (i % 4) * 0.45;
-    modernGroup.add(fb);
-    fishingBoats.push({ group: fb, baseY: WATER_LEVEL, phase: i * 0.9 });
+    fb.group.position.set(bx, WATER_LEVEL, bz);
+    fb.group.rotation.y = 0.25 + (i % 4) * 0.45;
+    modernGroup.add(fb.group);
+    sails.push(fb.sailAnim);
+    fishingBoats.push({
+      group: fb.group,
+      baseX: bx,
+      baseZ: bz,
+      phase: i * 0.9,
+      speed: i % 2 === 0 ? 0.48 : 0.22,
+      range: i % 2 === 0 ? 9.5 : 2.5,
+    });
   }
 
   // Vibrant Maxixe Local Market (capulana awnings along the Marginal plaza)
-  for (let i = 0; i < 12; i++) {
-    const mz = 10 + (i % 6) * 4.8;
-    const mx = westShoreX(mz) - (i < 6 ? 4.0 : 7.8);
+  for (let i = 0; i < 14; i++) {
+    const mz = 6 + (i % 7) * 4.6;
+    const mx = westShoreX(mz) - (i < 7 ? 3.8 : 7.8);
     const stall = createMarketStall(textures, i);
     stall.position.set(mx, 1.8, mz);
-    stall.rotation.y = i < 6 ? 0.1 : -0.15;
+    stall.rotation.y = i < 7 ? 0.1 : -0.15;
     modernGroup.add(stall);
-    registerModernRise(stall, 0.32 + i * 0.018);
+    registerModernRise(stall, 0.32 + i * 0.016);
   }
 
-  // Pedestrians strolling along the palm-lined Marginal waterfront
-  const pedColors = ['#c94d2e', '#e5b342', '#266d70', '#385482', '#d97a40', '#587846', '#e6dfd1'];
-  for (let i = 0; i < 14; i++) {
-    const zStart = -42 + i * 6.5;
-    const zEnd = zStart + (i % 2 === 0 ? 14 : -14);
-    const xLane = westShoreX(zStart) - 2.8 - (i % 3) * 1.9;
+  // Bustling pedestrians walking along the palm-lined Marginal waterfront & market plaza
+  const pedColors = ['#c94d2e', '#e5b342', '#266d70', '#385482', '#d97a40', '#587846', '#e6dfd1', '#9c3e5a'];
+  for (let i = 0; i < 24; i++) {
+    const zStart = -54 + i * 4.8;
+    const zEnd = zStart + (i % 2 === 0 ? 18 : -18);
+    const xLane = westShoreX(zStart) - 2.3 - (i % 4) * 1.65;
     const ped = createHumanFigure({
-      skinColor: '#5b3c27',
+      skinColor: i % 3 === 0 ? '#503421' : '#5e3f28',
       clothColor: pedColors[i % pedColors.length],
       topColor: pedColors[(i + 3) % pedColors.length],
-      height: 1.66 + (i % 3) * 0.05,
+      height: 1.62 + (i % 3) * 0.06,
+      withBasket: i % 5 === 0,
     });
     const p0 = new THREE.Vector3(xLane, 1.8, zStart);
-    const p1 = new THREE.Vector3(westShoreX(zEnd) - 2.8 - (i % 3) * 1.9, 1.8, zEnd);
+    const p1 = new THREE.Vector3(westShoreX(zEnd) - 2.3 - (i % 4) * 1.65, 1.8, zEnd);
     ped.group.position.copy(p0);
     modernGroup.add(ped.group);
     walkers.push({
       ...ped,
       p0,
       p1,
-      speed: 0.065 + (i % 4) * 0.014,
-      phase: i * 0.85,
+      speed: 0.068 + (i % 5) * 0.014,
+      phase: i * 0.65,
+      baseY: 1.8,
     });
+  }
+
+  // Expressive talking pairs along the Marginal waterfront, ferry pier & vibrant market
+  const marginalTalkCoords: number[] = [-36, -18, -6, 12, 22, 34];
+  for (let i = 0; i < marginalTalkCoords.length; i++) {
+    const tz = marginalTalkCoords[i];
+    const tx = i === 2 ? pierShore + 7.5 : westShoreX(tz) - 5.2 - (i % 2) * 1.8;
+    const ty = i === 2 ? 1.84 : 1.8;
+    const pair = createTalkingPair({
+      clothA: pedColors[(i * 2) % pedColors.length],
+      topA: pedColors[(i * 2 + 1) % pedColors.length],
+      clothB: pedColors[(i * 2 + 3) % pedColors.length],
+      topB: '#f2eadc',
+      phase: i * 1.25,
+    });
+    pair.group.position.set(tx, ty, tz);
+    pair.group.rotation.y = i * 0.7;
+    modernGroup.add(pair.group);
+    talkers.push(pair);
   }
 
   // Commercial establishments & modern mid-rise buildings shaping Maxixe's skyline
@@ -756,17 +961,18 @@ export function createDocumentaryScene(
     registerModernRise(bldg, 0.1 + i * 0.045);
   }
 
-  // Vehicles cruising smoothly along Maxixe's coastal avenue
-  const carColors = ['#e8e3d9', '#324d66', '#b84b34', '#4d6b57', '#d9a441', '#5a5e63'];
-  for (let i = 0; i < 6; i++) {
+  // Bustling traffic (sedans, Mozambican chapas/minibuses & vans) flowing both lanes along EN1 / Marginal
+  const carColors = ['#e8e3d9', '#324d66', '#b84b34', '#4d6b57', '#d9a441', '#5a5e63', '#276b78', '#c95c34'];
+  const kinds: Array<'sedan' | 'chapa' | 'van'> = ['sedan', 'chapa', 'sedan', 'van', 'chapa', 'sedan', 'van'];
+  for (let i = 0; i < 14; i++) {
     const dir: 1 | -1 = i % 2 === 0 ? 1 : -1;
-    const zStart = -60 + i * 24;
+    const zStart = -70 + i * 10.6;
     const laneOffset = dir === 1 ? -12.8 : -16.8;
-    const car = createVehicle(carColors[i]);
+    const car = createVehicle(carColors[i % carColors.length], kinds[i % kinds.length]);
     car.position.set(westShoreX(zStart) + laneOffset, 1.66, zStart);
     car.rotation.y = dir === 1 ? 0 : Math.PI;
     modernGroup.add(car);
-    vehicles.push({ group: car, laneX: laneOffset, speed: 6.8 + (i % 3) * 1.8, dir, z: zStart });
+    vehicles.push({ group: car, laneX: laneOffset, speed: 6.4 + (i % 4) * 1.9, dir, z: zStart });
   }
 
   // Pre-warm shaders once on GPU devices
@@ -844,6 +1050,7 @@ export function createDocumentaryScene(
     ch3Group.visible = seconds >= 84 && seconds < 444;
     ch4Group.visible = seconds < 498; // Dhows gracefully sail through historic eras & crossing
     ch5Group.visible = seconds >= 180; // Historic Inhambane stays visible across the bay forever in modern shots!
+    wildlifeGroup.visible = seconds < 445; // Bounding antelopes roam the wild hills prior to modern urbanization
 
     const showModern = seconds >= 442;
     modernGroup.visible = showModern;
@@ -907,11 +1114,23 @@ export function createDocumentaryScene(
   };
 
   const animateWorld = (elapsed: number, dt: number) => {
-    // 1. Palm fronds swaying gently in sea breeze
+    // 1. Realistic palm crowns & individual fronds swaying in traveling ocean wind gusts
     for (let i = 0; i < palms.length; i++) {
       const p = palms[i];
-      p.crown.rotation.z = Math.sin(elapsed * 1.15 + p.phase) * p.amp;
-      p.crown.rotation.x = Math.cos(elapsed * 0.92 + p.phase * 1.2) * (p.amp * 0.65);
+      const gust = Math.sin(elapsed * 0.45 + p.phase * 0.4) * 0.35 + 0.85;
+      p.crown.rotation.z = Math.sin(elapsed * 1.35 + p.phase) * p.amp * gust;
+      p.crown.rotation.x = Math.cos(elapsed * 1.05 + p.phase * 1.2) * (p.amp * 0.72) * gust;
+      for (let j = 0; j < p.fronds.length; j++) {
+        const fr = p.fronds[j];
+        fr.mesh.rotation.z = fr.baseRotZ + Math.sin(elapsed * 2.1 + p.phase + fr.offset) * 0.08 * gust;
+      }
+    }
+
+    // 1b. Baobab, acacia, and coastal shrub canopies breathing gently in the breeze
+    for (let i = 0; i < foliages.length; i++) {
+      const fol = foliages[i];
+      fol.canopy.rotation.z = Math.sin(elapsed * 1.1 + fol.phase) * fol.amp;
+      fol.canopy.rotation.x = Math.cos(elapsed * 0.88 + fol.phase * 1.3) * (fol.amp * 0.65);
     }
 
     // 2. Fires, glow pulse, rising smoke plumes
@@ -941,65 +1160,235 @@ export function createDocumentaryScene(
       }
     }
 
-    // 3. Dhows sailing gently across Inhambane Bay
+    // 3. Real cloth wind ripples on all dhow & fishing boat lateen sails
+    for (let i = 0; i < sails.length; i++) {
+      const sa = sails[i];
+      const posAttr = sa.mesh.geometry.attributes.position as THREE.BufferAttribute;
+      const arr = posAttr.array as Float32Array;
+      const base = sa.basePos;
+      const uvs = sa.uvs;
+      const gust = 0.82 + Math.sin(elapsed * 0.9 + sa.phase) * 0.35;
+      for (let vi = 0; vi < posAttr.count; vi++) {
+        const u = uvs[vi * 2];
+        const v = uvs[vi * 2 + 1];
+        const looseness = Math.sin(u * Math.PI) * Math.sin(v * Math.PI * 0.95);
+        const ripple =
+          Math.sin(u * 6.5 - elapsed * 4.2 + sa.phase) * 0.65 +
+          Math.cos(v * 5.0 - elapsed * 3.1 + sa.phase) * 0.35;
+        arr[vi * 3] = base[vi * 3] + ripple * sa.amp * looseness * gust;
+      }
+      posAttr.needsUpdate = true;
+    }
+
+    // 3b. Fluttering coastal & ferry flags
+    for (let i = 0; i < flags.length; i++) {
+      const fl = flags[i];
+      const posAttr = fl.mesh.geometry.attributes.position as THREE.BufferAttribute;
+      const arr = posAttr.array as Float32Array;
+      const base = fl.basePos;
+      for (let vi = 0; vi < posAttr.count; vi++) {
+        const bx = base[vi * 3];
+        const by = base[vi * 3 + 1];
+        const weight = Math.min(1, bx / 3.0);
+        arr[vi * 3 + 2] = Math.sin(bx * 2.8 - elapsed * 6.2 + fl.phase + by * 0.5) * 0.24 * weight;
+      }
+      posAttr.needsUpdate = true;
+    }
+
+    // 4. Dhows sailing smoothly on live waves across Inhambane Bay
     for (let i = 0; i < dhows.length; i++) {
       const dh = dhows[i];
       const travel = ((elapsed * dh.speed + dh.phase * 7) % (dh.range * 2)) - dh.range;
-      dh.group.position.x = dh.basePos.x + dh.headingX * travel;
-      dh.group.position.z = dh.basePos.z + dh.headingZ * travel;
-      dh.group.position.y = WATER_LEVEL + Math.sin(elapsed * 1.45 + dh.phase) * 0.16;
-      dh.group.rotation.z = Math.sin(elapsed * 1.1 + dh.phase) * 0.045;
-      dh.sail.scale.x = 1 + Math.sin(elapsed * 1.8 + dh.phase) * 0.05;
+      const dx = dh.basePos.x + dh.headingX * travel;
+      const dz = dh.basePos.z + dh.headingZ * travel;
+      const waveY = oceanHeightAt(dx, dz, elapsed);
+      const waveAhead = oceanHeightAt(dx + dh.headingX * 2.5, dz + dh.headingZ * 2.5, elapsed);
+      dh.group.position.set(dx, waveY - 0.08, dz);
+      dh.group.rotation.x = Math.atan2(waveY - waveAhead, 2.5) * 0.65;
+      dh.group.rotation.z = Math.sin(elapsed * 1.4 + dh.phase) * 0.075;
     }
 
-    // 4. Passenger ferry shuttling gracefully across Inhambane Bay
+    // 5. Passenger ferries shuttling gracefully across Inhambane Bay on live waves
     const ferryPhase = Math.sin(elapsed * 0.075);
-    ferry.position.x = 46 + ferryPhase * 32;
-    ferry.position.y = WATER_LEVEL + Math.sin(elapsed * 1.6) * 0.12;
-    ferry.rotation.y = Math.cos(elapsed * 0.075) >= 0 ? Math.PI / 2 : -Math.PI / 2;
+    const f1x = 46 + ferryPhase * 32;
+    ferry.group.position.set(f1x, oceanHeightAt(f1x, pierZ + 8, elapsed) - 0.06, pierZ + 8);
+    ferry.group.rotation.y = Math.cos(elapsed * 0.075) >= 0 ? Math.PI / 2 : -Math.PI / 2;
+    ferry.group.rotation.z = Math.sin(elapsed * 1.3) * 0.04;
 
-    // 5. Moored wooden fishing boats bobbing softly
+    const ferry2Phase = Math.cos(elapsed * 0.062);
+    const f2x = 48 + ferry2Phase * 28;
+    ferry2.group.position.set(f2x, oceanHeightAt(f2x, pierZ - 26, elapsed) - 0.06, pierZ - 26);
+    ferry2.group.rotation.y = -Math.sin(elapsed * 0.062) >= 0 ? Math.PI / 2 : -Math.PI / 2;
+    ferry2.group.rotation.z = Math.cos(elapsed * 1.2) * 0.04;
+
+    // 6. Colorful fishing boats bobbing & cruising gently on live waves
     for (let i = 0; i < fishingBoats.length; i++) {
       const fb = fishingBoats[i];
-      fb.group.position.y = fb.baseY + Math.sin(elapsed * 1.8 + fb.phase) * 0.12;
-      fb.group.rotation.z = Math.sin(elapsed * 1.3 + fb.phase) * 0.06;
+      const dz = Math.sin(elapsed * fb.speed + fb.phase) * fb.range;
+      const bx = fb.baseX + Math.cos(elapsed * fb.speed * 0.7 + fb.phase) * 1.6;
+      const bz = fb.baseZ + dz;
+      fb.group.position.set(bx, oceanHeightAt(bx, bz, elapsed) - 0.05, bz);
+      fb.group.rotation.z = Math.sin(elapsed * 1.65 + fb.phase) * 0.095;
+      fb.group.rotation.x = Math.cos(elapsed * 1.25 + fb.phase) * 0.06;
     }
 
-    // 6. Seabirds gliding & flapping overhead
+    // 7. Seabirds gliding & flapping overhead
     for (let i = 0; i < birds.length; i++) {
       const b = birds[i];
       const angle = elapsed * b.speed + b.phase;
       const bx = b.center.x + Math.cos(angle) * b.radiusX;
       const bz = b.center.z + Math.sin(angle) * b.radiusZ;
-      const by = b.altitude + Math.sin(angle * 2.0) * 1.2;
+      const by = b.altitude + Math.sin(angle * 2.0) * 1.25;
       b.group.position.set(bx, by, bz);
       b.group.rotation.y = -angle + Math.PI / 2;
-      const flap = Math.sin(elapsed * 6.5 + b.phase * 3) * 0.42;
+      const flap = Math.sin(elapsed * 6.5 + b.phase * 3) * 0.48;
       b.leftWing.rotation.z = flap;
       b.rightWing.rotation.z = -flap;
     }
 
-    // 7. Modern Maxixe pedestrians walking along Marginal
+    // 8. Leaping Indian Ocean dolphins with parabolic arcs & splash rings
+    for (let i = 0; i < dolphins.length; i++) {
+      const dl = dolphins[i];
+      const cycle = ((elapsed + dl.phase * 1.9) % dl.jumpPeriod) / dl.jumpPeriod;
+      const active = cycle < 0.48;
+      if (active) {
+        const u = cycle / 0.48; // 0..1 across jump arc
+        const s = u - 0.5;
+        const arcY = 4 * u * (1 - u) * dl.jumpHeight - 0.55;
+        const px = dl.centerX + dl.dirX * s * dl.jumpSpan;
+        const pz = dl.centerZ + dl.dirZ * s * dl.jumpSpan;
+        dl.group.visible = true;
+        dl.group.position.set(px, WATER_LEVEL + arcY, pz);
+        dl.group.rotation.y = Math.atan2(dl.dirX, dl.dirZ);
+        const slope = 4 * (1 - 2 * u) * dl.jumpHeight / dl.jumpSpan;
+        dl.group.rotation.x = -Math.atan(slope);
+        dl.tail.rotation.x = Math.sin(elapsed * 14 + dl.phase) * 0.35;
+      } else {
+        dl.group.visible = false;
+      }
+
+      // Trigger expanding foam ring right after exit or entry
+      const ringMat = dl.splashRing.material as THREE.MeshBasicMaterial;
+      if (cycle > 0.45 && cycle < 0.78) {
+        const rt = (cycle - 0.45) / 0.33;
+        dl.splashRing.position.set(dl.centerX + dl.dirX * dl.jumpSpan * 0.5, WATER_LEVEL + 0.14, dl.centerZ + dl.dirZ * dl.jumpSpan * 0.5);
+        dl.splashRing.scale.setScalar(0.8 + rt * 3.4);
+        ringMat.opacity = (1 - rt) * 0.65;
+      } else if (cycle > 0.01 && cycle < 0.24) {
+        const rt = cycle / 0.24;
+        dl.splashRing.position.set(dl.centerX - dl.dirX * dl.jumpSpan * 0.5, WATER_LEVEL + 0.14, dl.centerZ - dl.dirZ * dl.jumpSpan * 0.5);
+        dl.splashRing.scale.setScalar(0.7 + rt * 2.8);
+        ringMat.opacity = (1 - rt) * 0.55;
+      } else {
+        ringMat.opacity = 0;
+      }
+    }
+
+    // 9. Leaping silver fish darting out of turquoise bay shallows
+    for (let i = 0; i < leapingFish.length; i++) {
+      const fi = leapingFish[i];
+      const cycle = ((elapsed + fi.phase * 1.4) % fi.jumpPeriod) / fi.jumpPeriod;
+      if (cycle < 0.34) {
+        const u = cycle / 0.34;
+        const arcY = 4 * u * (1 - u) * 1.95 - 0.2;
+        const dist = (u - 0.5) * 3.2;
+        fi.group.visible = true;
+        fi.group.position.set(fi.centerX + Math.sin(fi.angle) * dist, WATER_LEVEL + arcY, fi.centerZ + Math.cos(fi.angle) * dist);
+        fi.group.rotation.y = fi.angle;
+        fi.group.rotation.x = -Math.atan(4 * (1 - 2 * u) * 1.95 / 3.2);
+      } else {
+        fi.group.visible = false;
+      }
+      const rMat = fi.splashRing.material as THREE.MeshBasicMaterial;
+      if (cycle > 0.32 && cycle < 0.62) {
+        const rt = (cycle - 0.32) / 0.3;
+        fi.splashRing.position.set(fi.centerX + Math.sin(fi.angle) * 1.6, WATER_LEVEL + 0.12, fi.centerZ + Math.cos(fi.angle) * 1.6);
+        fi.splashRing.scale.setScalar(0.7 + rt * 2.6);
+        rMat.opacity = (1 - rt) * 0.52;
+      } else {
+        rMat.opacity = 0;
+      }
+    }
+
+    // 10. Bounding savanna antelopes leaping along the western ridge
+    if (wildlifeGroup.visible) {
+      for (let i = 0; i < antelopes.length; i++) {
+        const a = antelopes[i];
+        const ang = elapsed * a.speed + a.phase;
+        const ax = a.centerX + Math.cos(ang) * a.radiusX;
+        const az = a.centerZ + Math.sin(ang) * a.radiusZ;
+        const nextAx = a.centerX + Math.cos(ang + 0.08) * a.radiusX;
+        const nextAz = a.centerZ + Math.sin(ang + 0.08) * a.radiusZ;
+        const leapCycle = Math.abs(Math.sin(elapsed * 4.2 + a.phase * 2));
+        const hopY = Math.pow(leapCycle, 0.85) * 1.15;
+        a.group.position.set(ax, groundHeightAt(ax, az) + hopY, az);
+        a.group.rotation.y = Math.atan2(nextAx - ax, nextAz - az);
+        const pitch = Math.cos(elapsed * 4.2 + a.phase * 2) * 0.24;
+        a.group.rotation.x = -pitch;
+        a.frontLegs.rotation.x = Math.sin(elapsed * 4.2 + a.phase * 2) * 0.72;
+        a.backLegs.rotation.x = -Math.sin(elapsed * 4.2 + a.phase * 2) * 0.72;
+      }
+    }
+
+    // 11. Walking people (historic villagers + bustling Marginal pedestrians)
     for (let i = 0; i < walkers.length; i++) {
       const w = walkers[i];
       const cycle = ((elapsed * w.speed + w.phase) % 2);
       const t = cycle < 1 ? cycle : 2 - cycle;
       w.group.position.lerpVectors(w.p0, w.p1, t);
-      w.group.rotation.y = cycle < 1 ? 0 : Math.PI;
-      const stride = Math.sin(elapsed * 5.2 + w.phase * 4) * 0.32;
+      const bob = Math.abs(Math.sin(elapsed * 5.8 + w.phase * 4)) * 0.065;
+      w.group.position.y += bob;
+      const dirX = cycle < 1 ? w.p1.x - w.p0.x : w.p0.x - w.p1.x;
+      const dirZ = cycle < 1 ? w.p1.z - w.p0.z : w.p0.z - w.p1.z;
+      w.group.rotation.y = Math.atan2(dirX, dirZ);
+      const stride = Math.sin(elapsed * 5.8 + w.phase * 4) * 0.44;
       w.leftLeg.rotation.x = stride;
       w.rightLeg.rotation.x = -stride;
-      w.leftArm.rotation.x = -stride * 0.7;
-      w.rightArm.rotation.x = stride * 0.7;
+      w.leftArm.rotation.x = -stride * 0.78;
+      w.rightArm.rotation.x = stride * 0.78;
+      w.torso.rotation.y = Math.sin(elapsed * 5.8 + w.phase * 4) * 0.08;
     }
 
-    // 8. Traffic moving along coastal avenue
+    // 12. Talking people gesturing expressively with subtle rising speech wave rings
+    for (let i = 0; i < talkers.length; i++) {
+      const tk = talkers[i];
+      const turn = Math.sin(elapsed * 1.4 + tk.phase);
+      const aSpeaking = turn >= 0 ? 1 : 0.2;
+      const bSpeaking = turn < 0 ? 1 : 0.2;
+
+      tk.speakerA.head.rotation.x = Math.sin(elapsed * 5.4 + tk.phase) * 0.14 * aSpeaking;
+      tk.speakerA.head.rotation.y = Math.sin(elapsed * 2.1 + tk.phase) * 0.16;
+      tk.speakerA.rightArm.rotation.x = (-0.55 - Math.abs(Math.sin(elapsed * 4.8 + tk.phase)) * 0.58) * aSpeaking;
+      tk.speakerA.leftArm.rotation.x = -0.32 * aSpeaking + Math.sin(elapsed * 3.6 + tk.phase) * 0.25 * aSpeaking;
+      tk.speakerA.torso.rotation.x = Math.sin(elapsed * 2.4 + tk.phase) * 0.06 * aSpeaking;
+
+      tk.speakerB.head.rotation.x = Math.cos(elapsed * 5.0 + tk.phase) * 0.14 * bSpeaking;
+      tk.speakerB.head.rotation.y = Math.cos(elapsed * 2.3 + tk.phase) * 0.16;
+      tk.speakerB.rightArm.rotation.x = (-0.52 - Math.abs(Math.cos(elapsed * 4.5 + tk.phase)) * 0.54) * bSpeaking;
+      tk.speakerB.leftArm.rotation.x = -0.28 * bSpeaking + Math.cos(elapsed * 3.2 + tk.phase) * 0.22 * bSpeaking;
+      tk.speakerB.torso.rotation.x = Math.cos(elapsed * 2.2 + tk.phase) * 0.06 * bSpeaking;
+
+      for (let r = 0; r < tk.waveRings.length; r++) {
+        const ring = tk.waveRings[r];
+        const life = (elapsed * 0.72 + tk.phase + r / tk.waveRings.length) % 1;
+        ring.position.set(
+          (turn >= 0 ? -0.18 : 0.18) + Math.sin(life * Math.PI * 2) * 0.05,
+          1.76 + life * 0.62,
+          0,
+        );
+        ring.scale.setScalar(0.55 + life * 1.45);
+        ring.lookAt(camera.position);
+        (ring.material as THREE.MeshBasicMaterial).opacity = Math.sin(life * Math.PI) * 0.42;
+      }
+    }
+
+    // 13. Bustling traffic (sedans, chapas, vans) flowing along coastal avenue
     if (modernGroup.visible) {
       for (let i = 0; i < vehicles.length; i++) {
         const v = vehicles[i];
         v.z += v.speed * v.dir * dt;
-        if (v.z > 72) v.z = -72;
-        if (v.z < -72) v.z = 72;
+        if (v.z > 76) v.z = -76;
+        if (v.z < -76) v.z = 76;
         v.group.position.set(westShoreX(v.z) + v.laneX, 1.66, v.z);
         const aheadX = westShoreX(v.z + v.dir * 2.0) + v.laneX;
         v.group.rotation.y = Math.atan2(aheadX - v.group.position.x, v.dir * 2.0);

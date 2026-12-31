@@ -276,6 +276,7 @@ export function startDocumentaryVideoExport(opts: VideoExportOptions): VideoExpo
         motion.tint,
         motion.rayColor,
         motion.hasBirds,
+        chapter.id,
       );
 
       const titleEnd = opts.mode === 'reel' ? 3.5 : opts.mode === 'short' ? 4.5 : 6.0;
