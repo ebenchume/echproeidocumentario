@@ -68,19 +68,33 @@ function scoreVoice(v: SpeechSynthesisVoice, lang: LanguageCode, preferred: Narr
 
   let score = 0;
   if (lang === 'en') {
-    if (vl === 'en-gb' || vl === 'en-us') score += 40;
+    if (vl === 'en-za' || vl === 'en-gb') score += 46;
+    else if (vl === 'en-us') score += 40;
     else if (vl.startsWith('en-')) score += 30;
     else return -1;
   } else {
-    // Both Portuguese and Gitonga (Mozambique) sound most natural with pt-PT, then pt-BR
-    if (vl === 'pt-pt') score += 50;
-    else if (vl === 'pt-br') score += 42;
+    // Prioritize Mozambican Portuguese, then Lusophone African / European Portuguese, then pt-BR
+    if (vl === 'pt-mz') score += 80;
+    else if (vl === 'pt-ao') score += 64;
+    else if (vl === 'pt-pt') score += 52;
+    else if (vl === 'pt-br') score += 40;
     else if (vl.startsWith('pt')) score += 35;
     else return -1;
   }
 
-  if (vn.includes('natural') || vn.includes('neural') || vn.includes('online')) score += 25;
-  if (vn.includes('google') || vn.includes('microsoft') || vn.includes('apple')) score += 12;
+  // Strongly favor neural / natural human voices over older robotic system voices
+  if (vn.includes('natural') || vn.includes('neural') || vn.includes('online') || vn.includes('wavenet')) {
+    score += 36;
+  }
+  if (vn.includes('enhanced') || vn.includes('premium') || vn.includes('siri')) {
+    score += 24;
+  }
+  if (vn.includes('google') || vn.includes('microsoft') || vn.includes('apple')) {
+    score += 12;
+  }
+  if (vn.includes('espeak') || vn.includes('compact') || vn.includes('eloquence')) {
+    score -= 30;
+  }
 
   const hints = preferred === 'Charon' ? MALE_VOICE_HINTS : FEMALE_VOICE_HINTS;
   if (hints.some((h) => vn.includes(h))) score += 18;
@@ -143,8 +157,13 @@ export class NarrationPlayer {
     this.statusCallback = cb;
   }
 
-  private cacheKey(lang: LanguageCode, voice: NarratorVoice, text: string): string {
-    return `${lang}::${voice}::${text}`;
+  private cacheKey(
+    lang: LanguageCode,
+    voice: NarratorVoice,
+    text: string,
+    mode: 'documentary' | 'story' = 'documentary',
+  ): string {
+    return `${mode}::${lang}::${voice}::${text}`;
   }
 
   private async ensureCloudProbed(): Promise<boolean> {
@@ -173,8 +192,9 @@ export class NarrationPlayer {
     text: string,
     lang: LanguageCode,
     voice: NarratorVoice,
+    mode: 'documentary' | 'story' = 'documentary',
   ): Promise<ArrayBuffer> {
-    const key = this.cacheKey(lang, voice, text);
+    const key = this.cacheKey(lang, voice, text, mode);
     const cached = this.rawCache.get(key);
     if (cached) return cached;
 
@@ -188,7 +208,7 @@ export class NarrationPlayer {
     const p = fetch('/api/tts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, lang, voice }),
+      body: JSON.stringify({ text, lang, voice, mode }),
     })
       .then(async (res) => {
         if (!res.ok) {
@@ -222,12 +242,13 @@ export class NarrationPlayer {
     text: string,
     lang: LanguageCode,
     voice: NarratorVoice,
+    mode: 'documentary' | 'story' = 'documentary',
   ): Promise<AudioBuffer | null> {
-    const key = this.cacheKey(lang, voice, text);
+    const key = this.cacheKey(lang, voice, text, mode);
     const cached = this.bufferCache.get(key);
     if (cached) return cached;
 
-    const raw = await this.fetchRawWav(text, lang, voice);
+    const raw = await this.fetchRawWav(text, lang, voice, mode);
     const decoded = await audioEngine.decodeAudio(raw);
     if (decoded) {
       this.bufferCache.set(key, decoded);
@@ -257,9 +278,10 @@ export class NarrationPlayer {
         utterance.lang = lang === 'en' ? 'en-US' : 'pt-PT';
       }
 
-      // Calm, dignified documentary pacing
-      utterance.rate = lang === 'gto' ? 0.88 : 0.94;
-      utterance.pitch = voice === 'Charon' ? 0.94 : 1.02;
+      // Natural human storytelling pace without sounding slowed or robotic
+      const isStory = text.length > 220 || lang === 'pt';
+      utterance.rate = lang === 'gto' ? 0.9 : isStory ? 0.96 : 0.95;
+      utterance.pitch = voice === 'Charon' ? 0.97 : 1.01;
       utterance.volume = 1.0;
 
       utterance.onstart = () => {
@@ -310,11 +332,16 @@ export class NarrationPlayer {
     return { chapterId: nextCh.id, cueIndex: 0, text: firstText };
   }
 
-  public prefetch(text: string, lang: LanguageCode, voice: NarratorVoice): void {
+  public prefetch(
+    text: string,
+    lang: LanguageCode,
+    voice: NarratorVoice,
+    mode: 'documentary' | 'story' = 'documentary',
+  ): void {
     if (this.cloudUnavailable) return;
-    const key = this.cacheKey(lang, voice, text);
+    const key = this.cacheKey(lang, voice, text, mode);
     if (this.rawCache.has(key) || this.inFlight.has(key)) return;
-    void this.fetchRawWav(text, lang, voice).catch(() => {
+    void this.fetchRawWav(text, lang, voice, mode).catch(() => {
       // Automatically switches to browser speech narrator on persistent unavailability
     });
   }
@@ -367,14 +394,16 @@ export class NarrationPlayer {
       return;
     }
 
+    const mode: 'documentary' | 'story' = chapterId >= 13 ? 'story' : 'documentary';
+
     // Warm up the next cue immediately while this cue loads/speaks
     const next = this.getNextCue(chapterId, cueIndex, lang);
     if (next) {
-      this.prefetch(next.text, lang, voice);
+      this.prefetch(next.text, lang, voice, next.chapterId >= 13 ? 'story' : 'documentary');
     }
 
     try {
-      const buffer = await this.getDecodedBuffer(audioEngine, text, lang, voice);
+      const buffer = await this.getDecodedBuffer(audioEngine, text, lang, voice, mode);
       if (myToken !== this.activeToken) return;
       if (!buffer) {
         if (allowBrowser) {

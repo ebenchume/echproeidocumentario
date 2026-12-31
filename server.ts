@@ -1,6 +1,8 @@
 import 'dotenv/config';
+import crypto from 'crypto';
 import express from 'express';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
@@ -24,6 +26,7 @@ const audioAi = new GoogleGenAI({
 
 type AllowedLang = 'pt' | 'en' | 'gto';
 type AllowedVoice = 'Charon' | 'Kore' | 'Fenrir' | 'Zephyr';
+type NarrationMode = 'documentary' | 'story';
 
 const ALLOWED_LANGS = new Set<AllowedLang>(['pt', 'en', 'gto']);
 const ALLOWED_VOICES = new Set<AllowedVoice>(['Charon', 'Kore', 'Fenrir', 'Zephyr']);
@@ -34,17 +37,55 @@ const LANGUAGE_BCP47: Record<AllowedLang, string> = {
   gto: 'pt-PT',
 };
 
-const NARRATION_STYLE: Record<AllowedLang, string> = {
-  pt: 'Warm, deep, dignified National Geographic documentary narrator speaking clear Mozambican/European Portuguese. Calm, reverent, unhurried cinematic storytelling with gentle warmth and natural pauses.',
-  en: 'Warm, deep, dignified National Geographic documentary narrator. Calm, reverent, unhurried cinematic storytelling with resonant clear diction and natural pauses.',
-  gto: 'Warm, respectful, dignified African documentary narrator gently reading Gitonga (Bantu language of Inhambane, Mozambique). Speak each syllable clearly and warmly at a calm, unhurried cinematic pace.',
+const NARRATION_STYLE: Record<NarrationMode, Record<AllowedLang, string>> = {
+  documentary: {
+    pt: 'Authentic Mozambican Portuguese accent (Maputo and Inhambane coastal Portuguese). Realistic, warm, deeply human documentary storyteller—never robotic, never stiff or mechanical. Clear open vowels, gentle melodic southern Mozambican cadence, natural subtle breathing, dignified emotional warmth, and unhurried cinematic pauses.',
+    en: 'Warm, natural Mozambican-accented English documentary storyteller. Deeply human, resonant, calm, and unhurried cinematic pacing with gentle emotional warmth and natural breathing—never robotic.',
+    gto: 'Authentic Mozambican storyteller from Inhambane Province speaking Gitonga (Bantu language of Maxixe) with warm open vowels, gentle natural rhythm, human breathing, and respectful calm dignity—never robotic.',
+  },
+  story: {
+    pt: 'Authentic Mozambican Portuguese accent (Inhambane / Maxixe coastal voice). Intimate, heartfelt, deeply human first-person storyteller recounting a real lived memory around the hearth at night. Realistic vocal texture, soft natural breaths, subtle emotion, vulnerability, and conversational warmth—never robotic or announcer-like.',
+    en: 'Warm, intimate Mozambican storyteller recounting a deeply personal lived memory in first person at night. Soft natural breathing, genuine emotion, and calm conversational warmth—never robotic.',
+    gto: 'Authentic warm Mozambican storyteller from Maxixe recounting a deeply personal memory in first person. Natural breathing, gentle rhythm, heartfelt emotional warmth—never robotic.',
+  },
 };
 
-// Bounded in-memory WAV cache so replays, seeks, and video exports stay instant.
-const MAX_CACHE_ENTRIES = 120;
+// Bounded in-memory + persistent tmp disk WAV cache so replays, seeks, and video exports
+// serve the exact realistic Mozambican narration instantly with zero extra quota spend.
+const MAX_CACHE_ENTRIES = 160;
 const ttsCache = new Map<string, Buffer>();
 const inFlight = new Map<string, Promise<Buffer>>();
+const DISK_CACHE_DIR = path.join(os.tmpdir(), 'maxixe-tts-cache-v2');
 let quotaCooldownUntil = 0;
+
+try {
+  fs.mkdirSync(DISK_CACHE_DIR, { recursive: true });
+} catch {
+  // Ignore if tmp dir cannot be created
+}
+
+function getDiskCachePath(key: string): string {
+  const hash = crypto.createHash('sha256').update(key).digest('hex');
+  return path.join(DISK_CACHE_DIR, `${hash}.wav`);
+}
+
+function readCachedWav(key: string): Buffer | null {
+  const mem = ttsCache.get(key);
+  if (mem) return mem;
+  try {
+    const filePath = getDiskCachePath(key);
+    if (fs.existsSync(filePath)) {
+      const wav = fs.readFileSync(filePath);
+      if (wav.length > 44) {
+        setCacheEntry(key, wav, false);
+        return wav;
+      }
+    }
+  } catch {
+    // Ignore read errors
+  }
+  return null;
+}
 
 function parseRetryAfterMs(msg: string): number {
   const match = msg.match(/retry in\s+(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?/i);
@@ -58,7 +99,7 @@ function parseRetryAfterMs(msg: string): number {
   return 15 * 60 * 1000; // Default 15 min cooldown on rate limit
 }
 
-function setCacheEntry(key: string, wav: Buffer): void {
+function setCacheEntry(key: string, wav: Buffer, persist = true): void {
   if (ttsCache.has(key)) {
     ttsCache.delete(key);
   }
@@ -67,47 +108,118 @@ function setCacheEntry(key: string, wav: Buffer): void {
     if (oldestKey) ttsCache.delete(oldestKey);
   }
   ttsCache.set(key, wav);
+  if (persist) {
+    try {
+      fs.writeFileSync(getDiskCachePath(key), wav);
+    } catch {
+      // Non-fatal disk cache write failure
+    }
+  }
+}
+
+async function synthesizeWithExpressiveModel(
+  text: string,
+  lang: AllowedLang,
+  voice: AllowedVoice,
+  mode: NarrationMode,
+): Promise<Buffer> {
+  const style = NARRATION_STYLE[mode][lang];
+  const interaction = await audioAi.interactions.create({
+    model: 'gemini-3.8-flash-tts',
+    input: [
+      {
+        type: 'text',
+        text,
+        annotations: [
+          {
+            type: 'speech_metadata',
+            speaker: 'Narrador',
+            style,
+          },
+        ],
+      },
+    ],
+    response_format: { type: 'audio' },
+    generation_config: {
+      speech_config: {
+        speakers: [
+          {
+            speaker: 'Narrador',
+            voice,
+          },
+        ],
+      },
+    },
+    store: false,
+  });
+
+  const base64Audio = interaction.output_audio?.data;
+  if (!base64Audio) {
+    throw new Error('Expressive TTS model returned no audio data.');
+  }
+  return Buffer.from(base64Audio, 'base64');
+}
+
+async function synthesizeWithLiteModel(
+  text: string,
+  lang: AllowedLang,
+  voice: AllowedVoice,
+  mode: NarrationMode,
+): Promise<Buffer> {
+  const style = NARRATION_STYLE[mode][lang];
+  const interaction = await audioAi.interactions.create({
+    model: 'gemini-3.8-flash-lite-tts',
+    input: [
+      {
+        type: 'text',
+        text,
+        annotations: [
+          {
+            type: 'speech_metadata',
+            style,
+          },
+        ],
+      },
+    ],
+    response_format: { type: 'audio' },
+    generation_config: {
+      speech_config: [
+        {
+          language: LANGUAGE_BCP47[lang],
+          voice,
+        },
+      ],
+    },
+    store: false,
+  });
+
+  const base64Audio = interaction.output_audio?.data;
+  if (!base64Audio) {
+    throw new Error('TTS model returned no audio data.');
+  }
+  return Buffer.from(base64Audio, 'base64');
 }
 
 async function synthesizeSpeechWav(
   text: string,
   lang: AllowedLang,
   voice: AllowedVoice,
+  mode: NarrationMode,
 ): Promise<Buffer> {
+  // Primary: flagship expressive gemini-3.8-flash-tts for realistic non-robotic Mozambican voice
   let lastError: unknown;
+  try {
+    return await synthesizeWithExpressiveModel(text, lang, voice, mode);
+  } catch (err) {
+    lastError = err;
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn('[/api/tts] Primary expressive TTS fallback to flash-lite:', msg);
+  }
+
+  // Fallback: gemini-3.8-flash-lite-tts with the same Mozambican voice direction
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const interaction = await audioAi.interactions.create({
-        model: 'gemini-3.8-flash-lite-tts',
-        input: [
-          {
-            type: 'text',
-            text,
-            annotations: [
-              {
-                type: 'speech_metadata',
-                style: NARRATION_STYLE[lang],
-              },
-            ],
-          },
-        ],
-        response_format: { type: 'audio' },
-        generation_config: {
-          speech_config: [
-            {
-              language: LANGUAGE_BCP47[lang],
-              voice,
-            },
-          ],
-        },
-        store: false,
-      });
-
-      const base64Audio = interaction.output_audio?.data;
-      if (!base64Audio) {
-        throw new Error('TTS model returned no audio data.');
-      }
-      return Buffer.from(base64Audio, 'base64');
+      return await synthesizeWithLiteModel(text, lang, voice, mode);
     } catch (err) {
       lastError = err;
       const msg = err instanceof Error ? err.message : String(err);
@@ -162,8 +274,9 @@ async function startServer(): Promise<void> {
       const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
       const rawLang = typeof req.body?.lang === 'string' ? req.body.lang : 'pt';
       const rawVoice = typeof req.body?.voice === 'string' ? req.body.voice : 'Charon';
+      const rawMode = req.body?.mode === 'story' ? 'story' : 'documentary';
 
-      if (!rawText || rawText.length > 500) {
+      if (!rawText || rawText.length > 1200) {
         res.status(400).json({ error: 'Invalid narration text length.' });
         return;
       }
@@ -178,9 +291,10 @@ async function startServer(): Promise<void> {
 
       const lang = rawLang as AllowedLang;
       const voice = rawVoice as AllowedVoice;
-      const cacheKey = `${lang}::${voice}::${rawText}`;
+      const mode: NarrationMode = rawMode;
+      const cacheKey = `${mode}::${lang}::${voice}::${rawText}`;
 
-      const cached = ttsCache.get(cacheKey);
+      const cached = readCachedWav(cacheKey);
       if (cached) {
         res.setHeader('Content-Type', 'audio/wav');
         res.setHeader('Cache-Control', 'public, max-age=86400');
@@ -191,7 +305,7 @@ async function startServer(): Promise<void> {
 
       let pending = inFlight.get(cacheKey);
       if (!pending) {
-        pending = synthesizeSpeechWav(rawText, lang, voice).finally(() => {
+        pending = synthesizeSpeechWav(rawText, lang, voice, mode).finally(() => {
           inFlight.delete(cacheKey);
         });
         inFlight.set(cacheKey, pending);
