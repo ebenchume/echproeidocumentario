@@ -207,20 +207,68 @@ export function drawCoverImage(
   if (!img.complete || img.naturalWidth === 0 || alpha <= 0.005) return;
   const imgRatio = img.naturalWidth / img.naturalHeight;
   const canvasRatio = cw / ch;
-  let drawW: number;
-  let drawH: number;
-  if (canvasRatio > imgRatio) {
-    drawW = cw * scale;
-    drawH = (cw / imgRatio) * scale;
-  } else {
-    drawH = ch * scale;
-    drawW = ch * imgRatio * scale;
-  }
-  const x = (cw - drawW) / 2 + (panXPct / 100) * cw;
-  const y = (ch - drawH) / 2 + (panYPct / 100) * ch;
+
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  ctx.drawImage(img, x, y, drawW, drawH);
+
+  if (canvasRatio < 1.15) {
+    // Portrait phones & vertical tablets: ambient soft backdrop + crisp uncropped cinema frame
+    // so people, boats, palms, cowrie shells, and brazier remain 100% visible!
+    const bgH = ch * 1.06;
+    const bgW = bgH * imgRatio;
+    const bgX = (cw - bgW) / 2;
+    const bgY = (ch - bgH) / 2;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha)) * 0.34;
+    ctx.drawImage(img, bgX, bgY, bgW, bgH);
+    ctx.restore();
+
+    const frameW = cw;
+    const frameH = cw / imgRatio;
+    const gentleScale = 1 + (scale - 1) * 0.42;
+    const drawW = frameW * gentleScale;
+    const drawH = frameH * gentleScale;
+    const shiftX = (panXPct / 100) * frameW * 0.35;
+    const shiftY = (panYPct / 100) * frameH * 0.25;
+    // Place slightly above geometric center so subtitles & bottom dock never cover the photo
+    const centerY = ch * 0.43;
+    const fx = (cw - drawW) / 2 + shiftX;
+    const fy = centerY - drawH / 2 + shiftY;
+
+    // Soft top & bottom fade into the dark cinema background
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, centerY - frameH / 2, cw, frameH);
+    ctx.clip();
+    ctx.drawImage(img, fx, fy, drawW, drawH);
+    ctx.restore();
+
+    const topFade = ctx.createLinearGradient(0, centerY - frameH / 2, 0, centerY - frameH * 0.34);
+    topFade.addColorStop(0, 'rgba(9,11,15,0.82)');
+    topFade.addColorStop(1, 'rgba(9,11,15,0)');
+    ctx.fillStyle = topFade;
+    ctx.fillRect(0, centerY - frameH / 2, cw, frameH * 0.16);
+
+    const botFade = ctx.createLinearGradient(0, centerY + frameH * 0.34, 0, centerY + frameH / 2);
+    botFade.addColorStop(0, 'rgba(9,11,15,0)');
+    botFade.addColorStop(1, 'rgba(9,11,15,0.88)');
+    ctx.fillStyle = botFade;
+    ctx.fillRect(0, centerY + frameH * 0.34, cw, frameH * 0.16);
+  } else {
+    // Landscape desktops & tablets: full-bleed cover with Ken Burns motion
+    let drawW: number;
+    let drawH: number;
+    if (canvasRatio > imgRatio) {
+      drawW = cw * scale;
+      drawH = (cw / imgRatio) * scale;
+    } else {
+      drawH = ch * scale;
+      drawW = ch * imgRatio * scale;
+    }
+    const x = (cw - drawW) / 2 + (panXPct / 100) * cw;
+    const y = (ch - drawH) / 2 + (panYPct / 100) * ch;
+    ctx.drawImage(img, x, y, drawW, drawH);
+  }
   ctx.restore();
 }
 
@@ -549,11 +597,13 @@ export function drawAtmosphericOverlays(
   hasBirds: boolean,
   chapterId = 11,
 ): void {
-  const isWaterChapter = [2, 4, 5, 6, 7, 8, 10, 11, 12].includes(chapterId);
-  const isWildlifeChapter = [1, 2, 3, 4, 7].includes(chapterId);
-  const isBusyCity = [10, 11, 12].includes(chapterId);
+  const isPortraitFrame = cw / ch < 1.15;
+  const isWaterChapter = !isPortraitFrame && [2, 4, 5, 6, 7, 8, 10, 11, 12].includes(chapterId);
+  const isWildlifeChapter = !isPortraitFrame && [1, 2, 3, 4, 7].includes(chapterId);
+  const isBusyCity = !isPortraitFrame && [10, 11, 12].includes(chapterId);
   const isFireChapter = [1, 3, 4, 13].includes(chapterId);
-  const hasPeopleScene = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12].includes(chapterId);
+  const hasPeopleScene = !isPortraitFrame && [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12].includes(chapterId);
+  const drawBirds = !isPortraitFrame && hasBirds;
 
   // Subtle drifting layered golden-hour cloud wisps near upper sky
   ctx.save();
@@ -698,7 +748,7 @@ export function drawAtmosphericOverlays(
   }
 
   // Animated gliding coastal seabird silhouettes
-  if (hasBirds) {
+  if (drawBirds) {
     ctx.save();
     ctx.strokeStyle = 'rgba(28, 22, 18, 0.54)';
     ctx.lineWidth = Math.max(1.2, cw * 0.0014);
@@ -758,26 +808,44 @@ export function createCinematicFallbackStage(
   container.appendChild(canvas);
   const ctx = canvas.getContext('2d')!;
 
+  const isCompact =
+    typeof window !== 'undefined' &&
+    (window.innerWidth <= 1024 || window.matchMedia?.('(pointer: coarse)').matches);
+
+  // Lazy windowed image cache: load current + adjacent chapters instead of decoding all 13 at once
   const imageCache = new Map<string, HTMLImageElement>();
-  const uniquePaths = Array.from(
-    new Set(
-      Object.values(CHAPTER_MOTION).flatMap((m) =>
-        m.secondaryPlate ? [m.plate, m.secondaryPlate] : [m.plate],
-      ),
-    ),
-  );
-  for (const src of uniquePaths) {
+  const ensureLoaded = (src: string | undefined): HTMLImageElement | undefined => {
+    if (!src) return undefined;
+    const existing = imageCache.get(src);
+    if (existing) return existing;
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.referrerPolicy = 'no-referrer';
+    img.decoding = 'async';
     img.src = src;
     imageCache.set(src, img);
-  }
+    return img;
+  };
+
+  let lastPrefetchedCh = -1;
+  const prefetchAroundChapter = (chIdx: number) => {
+    if (chIdx === lastPrefetchedCh) return;
+    lastPrefetchedCh = chIdx;
+    for (let d = -1; d <= 1; d++) {
+      const chItem = DOCUMENTARY_CHAPTERS[chIdx + d];
+      if (!chItem) continue;
+      const spec = CHAPTER_MOTION[chItem.id];
+      if (!spec) continue;
+      ensureLoaded(spec.plate);
+      if (spec.secondaryPlate) ensureLoaded(spec.secondaryPlate);
+    }
+  };
 
   let width = 1;
   let height = 1;
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rawDpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(rawDpr, isCompact ? 1.25 : 1.5);
     width = Math.max(1, container.clientWidth);
     height = Math.max(1, container.clientHeight);
     canvas.width = Math.round(width * dpr);
@@ -787,13 +855,17 @@ export function createCinematicFallbackStage(
   resize();
   window.addEventListener('resize', resize);
 
-  let docTime = 500;
+  let docTime = isCompact ? 0 : 500;
   let isPlaying = false;
   let visualElapsed = 0;
   let lastWall = performance.now();
+  let lastDraw = 0;
   let lastEmit = 0;
   let rafId = 0;
   let disposed = false;
+
+  // Immediately warm up opening chapter image so the first frame is crisp right away
+  prefetchAroundChapter(isCompact ? 0 : 10);
 
   const drawSceneToContext = (
     targetCtx: CanvasRenderingContext2D,
@@ -803,9 +875,9 @@ export function createCinematicFallbackStage(
     elapsed: number,
   ) => {
     const baseGrad = targetCtx.createLinearGradient(0, 0, 0, ch);
-    baseGrad.addColorStop(0, '#182436');
-    baseGrad.addColorStop(0.6, '#5c3f2c');
-    baseGrad.addColorStop(1, '#14171d');
+    baseGrad.addColorStop(0, '#0a0e16');
+    baseGrad.addColorStop(0.5, '#192230');
+    baseGrad.addColorStop(1, '#080a0e');
     targetCtx.fillStyle = baseGrad;
     targetCtx.fillRect(0, 0, cw, ch);
 
@@ -816,6 +888,8 @@ export function createCinematicFallbackStage(
         break;
       }
     }
+    prefetchAroundChapter(chIdx);
+
     const chapter = DOCUMENTARY_CHAPTERS[chIdx];
     const dur = Math.max(0.01, chapter.endTime - chapter.startTime);
     const localSec = Math.max(0, Math.min(dur, seconds - chapter.startTime));
@@ -827,14 +901,14 @@ export function createCinematicFallbackStage(
     const panX = motion.fromX + (motion.toX - motion.fromX) * eased;
     const panY = motion.fromY + (motion.toY - motion.fromY) * eased;
 
-    const primaryImg = imageCache.get(motion.plate);
+    const primaryImg = ensureLoaded(motion.plate);
     if (primaryImg) {
       drawCoverImage(targetCtx, primaryImg, cw, ch, scale, panX, panY, 1);
     }
 
-    // Chapter 6 dramatic transition into modern Maxixe
+    // Chapter 10 dramatic transition into modern Maxixe
     if (motion.secondaryPlate) {
-      const secImg = imageCache.get(motion.secondaryPlate);
+      const secImg = ensureLoaded(motion.secondaryPlate);
       if (secImg) {
         drawCoverImage(
           targetCtx,
@@ -854,7 +928,7 @@ export function createCinematicFallbackStage(
     if (chIdx < DOCUMENTARY_CHAPTERS.length - 1 && localSec > dur - blendWin) {
       const nextChapter = DOCUMENTARY_CHAPTERS[chIdx + 1];
       const nextMotion = CHAPTER_MOTION[nextChapter.id] || CHAPTER_MOTION[11];
-      const nextImg = imageCache.get(nextMotion.plate);
+      const nextImg = ensureLoaded(nextMotion.plate);
       const bt = easeInOut((localSec - (dur - blendWin)) / blendWin);
       if (nextImg) {
         drawCoverImage(
@@ -885,23 +959,27 @@ export function createCinematicFallbackStage(
   const tick = () => {
     if (disposed) return;
     const now = performance.now();
-    const dt = Math.min(0.08, Math.max(0.001, (now - lastWall) / 1000));
-    lastWall = now;
-    visualElapsed += dt;
+    const minFrameMs = isCompact ? (isPlaying ? 32 : 55) : 16;
+    if (now - lastDraw >= minFrameMs) {
+      const dt = Math.min(0.08, Math.max(0.001, (now - lastWall) / 1000));
+      lastWall = now;
+      lastDraw = now;
+      visualElapsed += dt;
 
-    if (isPlaying) {
-      docTime += dt;
-      if (docTime >= TOTAL_DURATION_SECONDS) {
-        docTime = TOTAL_DURATION_SECONDS;
-        isPlaying = false;
+      if (isPlaying) {
+        docTime += dt;
+        if (docTime >= TOTAL_DURATION_SECONDS) {
+          docTime = TOTAL_DURATION_SECONDS;
+          isPlaying = false;
+        }
+        if (now - lastEmit > 140) {
+          lastEmit = now;
+          onTimeTick?.(docTime);
+        }
       }
-      if (now - lastEmit > 120) {
-        lastEmit = now;
-        onTimeTick?.(docTime);
-      }
+
+      drawSceneToContext(ctx, width, height, docTime, visualElapsed);
     }
-
-    drawSceneToContext(ctx, width, height, docTime, visualElapsed);
     rafId = requestAnimationFrame(tick);
   };
   tick();

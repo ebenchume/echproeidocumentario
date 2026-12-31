@@ -140,7 +140,7 @@ export function VideoExportModal({
       aria-modal="true"
       aria-label={t.exportModalTitle}
     >
-      <div className="w-full max-w-xl rounded-lg border border-white/14 bg-[#0d1016] p-6 shadow-2xl">
+      <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-lg border border-white/14 bg-[#0d1016] p-4 sm:p-6 shadow-2xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
           <div>

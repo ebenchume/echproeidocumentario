@@ -40,10 +40,20 @@ export default function App() {
   const audioRef = useRef<DocumentaryAudioEngine | null>(null);
   const narrationRef = useRef<NarrationPlayer | null>(null);
 
+  const [isCompactDevice] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.innerWidth <= 1024 || window.matchMedia?.('(pointer: coarse)').matches
+      : false,
+  );
+  const [preferCinema, setPreferCinema] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.innerWidth <= 1024 || window.matchMedia?.('(pointer: coarse)').matches
+      : false,
+  );
   const [language, setLanguage] = useState<LanguageCode>('pt');
   const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(500);
+  const [currentTime, setCurrentTime] = useState(() => (isCompactDevice ? 0 : 500));
   const [freeCamera, setFreeCamera] = useState(false);
   const [letterbox16x9, setLetterbox16x9] = useState(false);
   const [showCaptions, setShowCaptions] = useState(true);
@@ -57,10 +67,23 @@ export default function App() {
   const [platesInitialIdx, setPlatesInitialIdx] = useState(0);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [contextLost, setContextLost] = useState(false);
-  const [renderMode, setRenderMode] = useState<'webgl' | 'fallback'>('webgl');
+  const [renderMode, setRenderMode] = useState<'webgl' | 'fallback'>(() =>
+    isCompactDevice ? 'fallback' : 'webgl',
+  );
   const [hoverTime, setHoverTime] = useState<number | null>(null);
   const [hoverPct, setHoverPct] = useState(0);
   const [exportNotice, setExportNotice] = useState(false);
+  const isScrubbingRef = useRef(false);
+  const currentTimeRef = useRef(isCompactDevice ? 0 : 500);
+  const isPlayingRef = useRef(false);
+
+  useEffect(() => {
+    currentTimeRef.current = currentTime;
+  }, [currentTime]);
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
 
   const t = UI_STRINGS[language];
   const activeChapter = useMemo(() => getChapterAtTime(currentTime), [currentTime]);
@@ -79,11 +102,8 @@ export default function App() {
     [activeChapterText, activeCueIndex],
   );
 
-  // Mount Three.js scene exactly once
+  // Initialize audio & narration engines once
   useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
-
     const audio = new DocumentaryAudioEngine();
     audioRef.current = audio;
 
@@ -97,6 +117,20 @@ export default function App() {
     });
     narrationRef.current = narration;
 
+    return () => {
+      narration.resetPlayback(audio);
+      audio.dispose();
+      audioRef.current = null;
+      narrationRef.current = null;
+    };
+  }, []);
+
+  // Mount / switch between lightweight Photorealistic Cinema Mode (default on mobile/tablet) and 3D WebGL
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    setContextLost(false);
     const controller = createDocumentaryScene(
       container,
       (nextTime) => {
@@ -111,18 +145,17 @@ export default function App() {
       (mode) => {
         setRenderMode(mode);
       },
+      preferCinema,
     );
+    controller.setDocumentaryTime(currentTimeRef.current);
+    controller.setPlaying(isPlayingRef.current);
     controllerRef.current = controller;
 
     return () => {
-      narration.resetPlayback(audio);
       controller.dispose();
-      audio.dispose();
       controllerRef.current = null;
-      audioRef.current = null;
-      narrationRef.current = null;
     };
-  }, []);
+  }, [preferCinema]);
 
   // Sync audio chapter harmonic mood whenever chapter changes
   useEffect(() => {
@@ -307,7 +340,7 @@ export default function App() {
   const progressPct = (currentTime / TOTAL_DURATION_SECONDS) * 100;
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#090b0f] select-none">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#090b0f] select-none">
       {/* Isolated WebGL canvas host */}
       <div
         ref={mountRef}
@@ -340,17 +373,17 @@ export default function App() {
         </div>
       )}
 
-      {/* Minimal top overlay bar (unobtrusive, no pill boxes, no backdrop blur) */}
+      {/* Minimal top overlay bar (responsive for mobile, tablet & desktop) */}
       <header
-        className={`absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-6 px-6 py-4 transition-opacity duration-300 ${
+        className={`absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 transition-opacity duration-300 ${
           hasStarted && controlsVisible ? 'opacity-100' : hasStarted ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
         style={{
-          background: 'linear-gradient(to bottom, rgba(8,10,14,0.72) 0%, rgba(8,10,14,0) 100%)',
+          background: 'linear-gradient(to bottom, rgba(8,10,14,0.78) 0%, rgba(8,10,14,0) 100%)',
         }}
       >
-        <div className="min-w-0 flex items-center gap-3">
-          <span className="font-display text-2xl font-semibold tracking-wide text-[#f8f3ea] whitespace-nowrap shrink-0">
+        <div className="min-w-0 flex items-center gap-2 sm:gap-3">
+          <span className="font-display text-xl sm:text-2xl font-semibold tracking-wide text-[#f8f3ea] whitespace-nowrap shrink-0">
             {t.appName}
           </span>
           {hasStarted && (
@@ -365,7 +398,7 @@ export default function App() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Language Segmented Control: PT | GTO | EN */}
           <div
             className="flex items-center rounded-md bg-[#0b0d12]/85 p-0.5 border border-white/15"
@@ -378,7 +411,7 @@ export default function App() {
                 type="button"
                 onClick={() => setLanguage(opt.code)}
                 title={opt.label}
-                className={`px-2 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-1.5 sm:px-2 py-1 text-[10px] sm:text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   language === opt.code
                     ? 'bg-[#d99b43] text-[#090b0f]'
                     : 'text-[#d8cfc0] hover:text-[#f8f3ea]'
@@ -389,6 +422,23 @@ export default function App() {
             ))}
           </div>
 
+          {/* Realista / 3D Mode Switcher (mobile defaults to lightweight Realista) */}
+          <button
+            type="button"
+            onClick={() => {
+              setFreeCamera(false);
+              setPreferCinema((v) => !v);
+            }}
+            className={`inline-flex items-center gap-1 rounded-md px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              preferCinema
+                ? 'bg-[#d99b43]/22 text-[#f6e3bf] border-[#d99b43]/50'
+                : 'bg-[#0b0d12]/80 text-[#f0e9dd] border-white/15 hover:bg-[#191d26]'
+            }`}
+            title={preferCinema ? t.modeRealistaLabel : t.mode3DLabel}
+          >
+            {preferCinema ? t.modeRealistaLabel : t.mode3DLabel}
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -396,7 +446,8 @@ export default function App() {
               setPlatesInitialIdx(Math.max(0, pIdx));
               setPlatesOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#0b0d12]/80 px-3 py-1.5 text-xs font-medium text-[#f0e9dd] border border-white/15 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#0b0d12]/80 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-[#f0e9dd] border border-white/15 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0"
+            aria-label={t.platesButton}
           >
             <ImageIcon className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{t.platesButton}</span>
@@ -405,7 +456,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleToggleFreeCamera}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                 freeCamera
                   ? 'bg-[#d99b43] text-[#090b0f] border-[#d99b43]'
                   : 'bg-[#0b0d12]/80 text-[#f0e9dd] border-white/15 hover:bg-[#191d26]'
@@ -418,7 +469,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setLetterbox16x9((v) => !v)}
-            className={`hidden md:inline-flex items-center rounded-md px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+            className={`hidden lg:inline-flex items-center rounded-md px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
               letterbox16x9
                 ? 'bg-[#f4efe6] text-[#090b0f] border-[#f4efe6]'
                 : 'bg-[#0b0d12]/80 text-[#f0e9dd] border-white/15 hover:bg-[#191d26]'
@@ -429,68 +480,70 @@ export default function App() {
         </div>
       </header>
 
-      {/* Opening title lockup over the live animated 3D Maxixe sunrise bay */}
+      {/* Opening title lockup over live photorealistic cinema or 3D Maxixe */}
       {!hasStarted && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center">
+        <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-end sm:justify-center pb-14 sm:pb-0 px-4 sm:px-6 text-center">
           <div
-            className="pointer-events-auto max-w-2xl px-6 py-8"
+            className="pointer-events-auto w-full max-w-2xl px-4 sm:px-6 py-6 sm:py-8"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(8,10,14,0.68) 0%, rgba(8,10,14,0.34) 55%, rgba(8,10,14,0) 100%)',
+                'radial-gradient(ellipse at center, rgba(8,10,14,0.74) 0%, rgba(8,10,14,0.38) 58%, rgba(8,10,14,0) 100%)',
             }}
           >
-            <p className="text-xs tracking-[0.22em] text-[#e2a84b]">{t.regionKicker}</p>
-            <h1 className="mt-3 font-display text-6xl sm:text-7xl md:text-8xl font-semibold leading-[0.95] tracking-tight text-[#f8f3ea]">
+            <p className="text-[11px] sm:text-xs tracking-[0.22em] text-[#e2a84b]">{t.regionKicker}</p>
+            <h1 className="mt-2 sm:mt-3 font-display text-5xl sm:text-7xl md:text-8xl font-semibold leading-[0.95] tracking-tight text-[#f8f3ea]">
               {t.heroTitle}
             </h1>
-            <p className="mt-3 font-display text-xl sm:text-2xl italic text-[#ede5d6] text-balance">
+            <p className="mt-2 sm:mt-3 font-display text-lg sm:text-2xl italic text-[#ede5d6] text-balance">
               {t.heroSubtitle}
             </p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[#cfc6b6] font-mono-tabular">
+            <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-[#cfc6b6] font-mono-tabular">
               <span>{formatTimecode(TOTAL_DURATION_SECONDS)}</span>
               <span className="text-white/30" aria-hidden="true">·</span>
               <span>{DOCUMENTARY_CHAPTERS.length} {t.chaptersWord}</span>
               <span className="text-white/30" aria-hidden="true">·</span>
               <span>16:9</span>
-              <span className="text-white/30" aria-hidden="true">·</span>
-              <span>{t.exportLabel}</span>
+              <span className="hidden sm:inline text-white/30" aria-hidden="true">·</span>
+              <span className="hidden sm:inline">{t.exportLabel}</span>
             </div>
             {language === 'gto' && t.gitongaNote && (
-              <p className="mt-2.5 text-[11px] italic text-[#d8b882] max-w-md mx-auto">
+              <p className="mt-2 text-[10px] sm:text-[11px] italic text-[#d8b882] max-w-md mx-auto">
                 {t.gitongaNote}
               </p>
             )}
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={handleStartDocumentary}
-                className="inline-flex items-center gap-2 rounded-md bg-[#d99b43] px-6 py-3 text-sm font-semibold text-[#0b0d11] hover:bg-[#e5ae5a] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#d99b43] px-6 py-3 text-sm font-semibold text-[#0b0d11] hover:bg-[#e5ae5a] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
                 {t.playDocumentary}
               </button>
-              <button
-                type="button"
-                onClick={handleOpenVideoExport}
-                className="inline-flex items-center gap-2 rounded-md bg-[#0b0d12]/84 px-5 py-3 text-sm font-medium text-[#f4efe6] border border-[#d99b43]/55 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Film className="w-4 h-4 text-[#e2a84b]" />
-                {t.exportVideo}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPlatesInitialIdx(0);
-                  setPlatesOpen(true);
-                }}
-                className="inline-flex items-center gap-2 rounded-md bg-[#0b0d12]/80 px-5 py-3 text-sm font-medium text-[#f4efe6] border border-white/20 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <ImageIcon className="w-4 h-4" />
-                {t.referencePlates}
-              </button>
+              <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+                <button
+                  type="button"
+                  onClick={handleOpenVideoExport}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-md bg-[#0b0d12]/84 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-[#f4efe6] border border-[#d99b43]/55 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Film className="w-4 h-4 text-[#e2a84b]" />
+                  {t.exportVideo}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPlatesInitialIdx(0);
+                    setPlatesOpen(true);
+                  }}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-md bg-[#0b0d12]/80 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-[#f4efe6] border border-white/20 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <ImageIcon className="w-4 h-4" />
+                  {t.referencePlates}
+                </button>
+              </div>
             </div>
-            <p className="mt-6 text-[11px] tracking-[0.08em] text-[#cfc6b6]/75">
+            <p className="mt-4 sm:mt-6 text-[10px] sm:text-[11px] tracking-[0.08em] text-[#cfc6b6]/75">
               {t.copyrightNotice}
             </p>
           </div>
@@ -518,19 +571,19 @@ export default function App() {
         </div>
       )}
 
-      {/* Documentary Narration Subtitles (positioned cleanly above bottom dock) */}
+      {/* Documentary Narration Subtitles (mobile-friendly position & readable size) */}
       {hasStarted && showCaptions && activeNarration && (
         <div
-          className={`pointer-events-none fixed inset-x-0 z-20 flex flex-col items-center px-6 text-center transition-all duration-300 ${
-            controlsVisible ? 'bottom-[116px]' : 'bottom-10'
+          className={`pointer-events-none fixed inset-x-0 z-20 flex flex-col items-center px-3 sm:px-6 text-center transition-all duration-300 ${
+            controlsVisible ? 'bottom-[156px] sm:bottom-[126px]' : 'bottom-[max(2.75rem,env(safe-area-inset-bottom))]'
           }`}
         >
-          <div className="max-w-3xl rounded-md bg-[#080a0e]/78 px-5 py-2.5 border border-white/10">
-            <p className="text-sm sm:text-base leading-relaxed text-[#f8f3ea]">
+          <div className="max-w-3xl max-h-[26dvh] overflow-y-auto rounded-md bg-[#080a0e]/82 px-3.5 sm:px-5 py-2 sm:py-2.5 border border-white/10">
+            <p className="text-[13px] sm:text-base leading-snug sm:leading-relaxed text-[#f8f3ea]">
               {activeNarration.text}
             </p>
             {activeNarration.contextNote && (
-              <p className="mt-1 text-[11px] italic text-[#d8b882]">
+              <p className="mt-1 text-[10px] sm:text-[11px] italic text-[#d8b882]">
                 {activeNarration.contextNote}
               </p>
             )}
@@ -540,12 +593,23 @@ export default function App() {
 
       {/* Collapsible Unified Bottom Control Dock */}
       {hasStarted && (
-        <div className="fixed bottom-4 left-1/2 z-20 w-[min(960px,94vw)] -translate-x-1/2 flex flex-col items-center">
+        <div className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:bottom-4 left-1/2 z-20 w-[min(960px,96vw)] -translate-x-1/2 flex flex-col items-center">
+          {/* Mobile active chapter title strip above dock */}
+          {controlsVisible && (
+            <div className="sm:hidden mb-1 flex items-center gap-1.5 text-[11px] text-[#e0d6c5] px-2 max-w-full truncate">
+              <span className="text-[#e2a84b] whitespace-nowrap">
+                {t.chapterWord} {activeChapter.id}
+              </span>
+              <span className="text-white/35" aria-hidden="true">·</span>
+              <span className="truncate">{activeChapterText.title}</span>
+            </div>
+          )}
+
           {/* Collapse / Expand tab attached to top edge */}
           <button
             type="button"
             onClick={() => setControlsVisible((v) => !v)}
-            className="mb-1.5 inline-flex items-center gap-1 rounded-t-md bg-[#0b0d12]/86 px-3 py-1 text-[11px] font-medium text-[#d8cfc0] border border-b-0 border-white/12 hover:text-[#f8f3ea] transition-colors whitespace-nowrap"
+            className="mb-1 inline-flex items-center gap-1 rounded-t-md bg-[#0b0d12]/86 px-3 py-1 text-[11px] font-medium text-[#d8cfc0] border border-b-0 border-white/12 hover:text-[#f8f3ea] transition-colors whitespace-nowrap"
             aria-label={controlsVisible ? t.hideControls : t.showControls}
           >
             {controlsVisible ? (
@@ -562,7 +626,7 @@ export default function App() {
           </button>
 
           {controlsVisible && (
-            <div className="w-full rounded-lg bg-[#0b0d12]/90 border border-white/14 px-4 py-3 shadow-2xl">
+            <div className="w-full rounded-lg bg-[#0b0d12]/92 border border-white/14 px-2.5 sm:px-4 py-2 sm:py-3 shadow-2xl">
               {/* Chapter Quick Selector Row */}
               <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
                 {DOCUMENTARY_CHAPTERS.map((ch) => {
@@ -585,21 +649,34 @@ export default function App() {
                 })}
               </div>
 
-              {/* Segmented 180-second Timeline Scrubber */}
+              {/* Touch-friendly Timeline Scrubber */}
               <div
-                className="relative mb-3 flex h-4 cursor-pointer items-center"
-                onClick={(e) => {
+                className="relative mb-2 sm:mb-3 flex h-7 sm:h-5 cursor-pointer touch-none items-center"
+                onPointerDown={(e) => {
+                  isScrubbingRef.current = true;
+                  e.currentTarget.setPointerCapture?.(e.pointerId);
                   const rect = e.currentTarget.getBoundingClientRect();
                   const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
                   handleSeek(pct * TOTAL_DURATION_SECONDS);
                 }}
-                onMouseMove={(e) => {
+                onPointerMove={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
                   setHoverPct(pct * 100);
                   setHoverTime(pct * TOTAL_DURATION_SECONDS);
+                  if (isScrubbingRef.current) {
+                    handleSeek(pct * TOTAL_DURATION_SECONDS);
+                  }
                 }}
-                onMouseLeave={() => setHoverTime(null)}
+                onPointerUp={() => {
+                  isScrubbingRef.current = false;
+                }}
+                onPointerCancel={() => {
+                  isScrubbingRef.current = false;
+                }}
+                onMouseLeave={() => {
+                  if (!isScrubbingRef.current) setHoverTime(null);
+                }}
                 role="slider"
                 aria-label="Documentary timeline"
                 aria-valuemin={0}
@@ -719,7 +796,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setNarratorVoice((v) => (v === 'Charon' ? 'Kore' : 'Charon'))}
-                      className="hidden md:inline-flex items-center rounded-md px-2 py-1.5 text-[11px] font-medium text-[#e0d6c5] border border-white/12 hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center rounded-md px-2 py-1.5 text-[10px] sm:text-[11px] font-medium text-[#e0d6c5] border border-white/12 hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       title={t.narrationVoiceLabel}
                     >
                       {narratorVoice === 'Charon' ? t.narratorMaleLabel : t.narratorFemaleLabel}

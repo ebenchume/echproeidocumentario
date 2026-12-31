@@ -55,7 +55,7 @@ export function PlatesGallery({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#080a0e]/95 px-6 py-5 text-[#f4efe6]"
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#080a0e]/96 px-3 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-[#f4efe6] overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={t.platesGalleryTitle}
@@ -100,8 +100,28 @@ export function PlatesGallery({
             </div>
           )}
 
-          {/* Subtle bottom scrim with localized caption */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-6 pb-5 pt-16">
+          {/* Left / Right arrows */}
+          <button
+            type="button"
+            onClick={() =>
+              setActiveIndex((prev) => (prev - 1 + DOCUMENTARY_PLATES.length) % DOCUMENTARY_PLATES.length)
+            }
+            className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-black/65 text-[#f4efe6] border border-white/20 hover:bg-black/85 transition-colors"
+            aria-label={t.prevChapter}
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveIndex((prev) => (prev + 1) % DOCUMENTARY_PLATES.length)}
+            className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-black/65 text-[#f4efe6] border border-white/20 hover:bg-black/85 transition-colors"
+            aria-label={t.nextChapter}
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+
+          {/* Desktop/Tablet overlay caption */}
+          <div className="hidden sm:block pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-6 pb-5 pt-16">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#e2a84b]">
               <span>{t.chapterWord} {plate.chapterId}</span>
               <span className="text-white/40" aria-hidden="true">·</span>
@@ -117,26 +137,24 @@ export function PlatesGallery({
             </p>
             <p className="mt-1.5 text-xs text-[#b8afa1] italic">{loc.historicalNote}</p>
           </div>
+        </div>
 
-          {/* Left / Right arrows */}
-          <button
-            type="button"
-            onClick={() =>
-              setActiveIndex((prev) => (prev - 1 + DOCUMENTARY_PLATES.length) % DOCUMENTARY_PLATES.length)
-            }
-            className="absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/65 text-[#f4efe6] border border-white/20 hover:bg-black/85 transition-colors"
-            aria-label={t.prevChapter}
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveIndex((prev) => (prev + 1) % DOCUMENTARY_PLATES.length)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/65 text-[#f4efe6] border border-white/20 hover:bg-black/85 transition-colors"
-            aria-label={t.nextChapter}
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+        {/* Mobile caption below image so photorealistic frame stays 100% visible */}
+        <div className="sm:hidden mt-3 px-1">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#e2a84b]">
+            <span>{t.chapterWord} {plate.chapterId}</span>
+            <span className="text-white/40" aria-hidden="true">·</span>
+            <span>{loc.eraLabel}</span>
+            <span className="text-white/40" aria-hidden="true">·</span>
+            <span className="font-mono-tabular text-[#d9d0c1]">{formatTimecode(plate.startTime)}</span>
+          </div>
+          <h3 className="mt-1 font-display text-2xl font-semibold text-[#f8f3ea]">
+            {loc.title}
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-[#e6dfd2]/90">
+            {loc.plateCaption}
+          </p>
+          <p className="mt-1 text-[11px] text-[#b8afa1] italic">{loc.historicalNote}</p>
         </div>
 
         {/* Action row under plate */}
@@ -182,6 +200,8 @@ export function PlatesGallery({
                 <img
                   src={item.image}
                   alt={itemLoc.title}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
                 />

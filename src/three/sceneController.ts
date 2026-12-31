@@ -160,12 +160,17 @@ export function createDocumentaryScene(
   onTimeTick?: (nextTime: number) => void,
   onContextLost?: () => void,
   onModeChange?: (mode: 'webgl' | 'fallback') => void,
+  preferCinemaMode = false,
 ): SceneControllerAPI {
-  // Gracefully switch to high-fidelity animated 2D cinema stage if WebGL is disabled
-  if (!canCreateWebGLContext()) {
+  // Directly launch the lightweight photorealistic Cinema Stage on mobile/tablet or when chosen
+  if (preferCinemaMode || !canCreateWebGLContext()) {
     onModeChange?.('fallback');
     return createCinematicFallbackStage(container, onTimeTick);
   }
+
+  const isCompact =
+    typeof window !== 'undefined' &&
+    (window.innerWidth <= 1024 || window.matchMedia?.('(pointer: coarse)').matches);
 
   const width = Math.max(1, container.clientWidth);
   const height = Math.max(1, container.clientHeight);
@@ -173,8 +178,8 @@ export function createDocumentaryScene(
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'high-performance',
+      antialias: !isCompact,
+      powerPreference: isCompact ? 'low-power' : 'high-performance',
       preserveDrawingBuffer: false,
     });
   } catch {
@@ -200,9 +205,9 @@ export function createDocumentaryScene(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(isSoftwareGl || isCompact ? 1 : Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(width, height);
-  renderer.shadowMap.enabled = !isSoftwareGl;
+  renderer.shadowMap.enabled = !isSoftwareGl && !isCompact;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.width = '100%';

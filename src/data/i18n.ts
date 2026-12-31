@@ -84,6 +84,8 @@ export interface UIStrings {
   narrationVoiceLabel: string;
   narrationOffLabel: string;
   narrationErrorLabel: string;
+  modeRealistaLabel: string;
+  mode3DLabel: string;
   // Optional linguistic note for Gitonga
   gitongaNote?: string;
 }
@@ -147,6 +149,8 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     narrationVoiceLabel: 'Voz da Narração',
     narrationOffLabel: 'Sem voz',
     narrationErrorLabel: 'Narração indisponível',
+    modeRealistaLabel: 'Realista',
+    mode3DLabel: '3D',
   },
   en: {
     appName: 'Maxixe',
@@ -206,6 +210,8 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     narrationVoiceLabel: 'Narration Voice',
     narrationOffLabel: 'No voice',
     narrationErrorLabel: 'Narration unavailable',
+    modeRealistaLabel: 'Realistic',
+    mode3DLabel: '3D',
   },
   gto: {
     appName: 'Maxixe',
@@ -264,6 +270,8 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     narrationVoiceLabel: 'Lito nya Filmi',
     narrationOffLabel: 'Khani lito',
     narrationErrorLabel: 'Lito khiriyi',
+    modeRealistaLabel: 'Zifoto',
+    mode3DLabel: '3D',
     gitongaNote:
       'Adaptação cultural em Gitonga (língua dos Bitonga de Inhambane e Maxixe); expressões sujeitas a revisão por falantes nativos.',
   },
