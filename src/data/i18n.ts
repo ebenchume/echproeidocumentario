@@ -79,6 +79,7 @@ export interface UIStrings {
   openingCreditsSub: string;
   copyrightNotice: string;
   narrationButton: string;
+  narratorDeepMaleLabel: string;
   narratorMaleLabel: string;
   narratorFemaleLabel: string;
   narrationVoiceLabel: string;
@@ -86,6 +87,23 @@ export interface UIStrings {
   narrationErrorLabel: string;
   modeRealistaLabel: string;
   mode3DLabel: string;
+  myVoiceButton: string;
+  voiceStudioTitle: string;
+  voiceStudioSubtitle: string;
+  selectChapterLabel: string;
+  selectCueLabel: string;
+  recordButton: string;
+  stopRecordingButton: string;
+  uploadAudioButton: string;
+  deleteRecordingButton: string;
+  downloadRecordingButton: string;
+  playSceneWithVoiceButton: string;
+  recordedBadge: string;
+  recordingsSavedCount: string;
+  recordingInProgressLabel: string;
+  noRecordingYetLabel: string;
+  savedRecordingNotice: string;
+  micErrorLabel: string;
   // Optional linguistic note for Gitonga
   gitongaNote?: string;
 }
@@ -144,6 +162,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     openingCreditsSub: 'PROVÍNCIA DE INHAMBANE · MOÇAMBIQUE',
     copyrightNotice: '© 2026 ECHPRO · Todos os direitos reservados',
     narrationButton: 'Voz',
+    narratorDeepMaleLabel: 'Voz Grave',
     narratorMaleLabel: 'Narrador',
     narratorFemaleLabel: 'Narradora',
     narrationVoiceLabel: 'Voz da Narração',
@@ -151,6 +170,24 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     narrationErrorLabel: 'Narração indisponível',
     modeRealistaLabel: 'Realista',
     mode3DLabel: '3D',
+    myVoiceButton: 'Minha Voz',
+    voiceStudioTitle: 'Gravar ou Incluir Minha Voz',
+    voiceStudioSubtitle:
+      'Grave diretamente no microfone ou envie um áudio (MP3, WAV, M4A, OGG) para qualquer cena. As suas gravações substituem automaticamente a voz automática e entram no vídeo exportado.',
+    selectChapterLabel: 'Capítulo',
+    selectCueLabel: 'Cena / Trecho',
+    recordButton: 'Gravar Voz',
+    stopRecordingButton: 'Parar Gravação',
+    uploadAudioButton: 'Carregar Áudio',
+    deleteRecordingButton: 'Remover',
+    downloadRecordingButton: 'Baixar',
+    playSceneWithVoiceButton: 'Ouvir no Documentário',
+    recordedBadge: 'Gravado',
+    recordingsSavedCount: 'gravação(ões) guardada(s) neste dispositivo',
+    recordingInProgressLabel: 'A gravar microfone...',
+    noRecordingYetLabel: 'Ainda sem áudio personalizado neste trecho (usando o narrador automático).',
+    savedRecordingNotice: 'Áudio guardado e pronto para tocar neste trecho.',
+    micErrorLabel: 'Não foi possível aceder ao microfone. Verifique a permissão do navegador ou carregue um ficheiro de áudio.',
   },
   en: {
     appName: 'Maxixe',
@@ -205,6 +242,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     openingCreditsSub: 'INHAMBANE PROVINCE · MOZAMBIQUE',
     copyrightNotice: '© 2026 ECHPRO · All rights reserved',
     narrationButton: 'Voice',
+    narratorDeepMaleLabel: 'Deep Male',
     narratorMaleLabel: 'Narrator (M)',
     narratorFemaleLabel: 'Narrator (F)',
     narrationVoiceLabel: 'Narration Voice',
@@ -212,6 +250,24 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     narrationErrorLabel: 'Narration unavailable',
     modeRealistaLabel: 'Realistic',
     mode3DLabel: '3D',
+    myVoiceButton: 'My Voice',
+    voiceStudioTitle: 'Record or Add My Voice',
+    voiceStudioSubtitle:
+      'Record straight from your microphone or upload an audio file (MP3, WAV, M4A, OGG) for any scene. Your clips automatically override the AI voice and are included when exporting video.',
+    selectChapterLabel: 'Chapter',
+    selectCueLabel: 'Scene / Cue',
+    recordButton: 'Record Voice',
+    stopRecordingButton: 'Stop Recording',
+    uploadAudioButton: 'Upload Audio',
+    deleteRecordingButton: 'Remove',
+    downloadRecordingButton: 'Download',
+    playSceneWithVoiceButton: 'Play in Documentary',
+    recordedBadge: 'Recorded',
+    recordingsSavedCount: 'recording(s) saved on this device',
+    recordingInProgressLabel: 'Recording microphone...',
+    noRecordingYetLabel: 'No custom recording for this cue yet (using automatic narrator).',
+    savedRecordingNotice: 'Recording saved and active for this cue.',
+    micErrorLabel: 'Could not access microphone. Check browser permissions or upload an audio file instead.',
   },
   gto: {
     appName: 'Maxixe',
@@ -265,6 +321,7 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     openingCreditsSub: 'INHAMBANE · MOÇAMBIQUE (GITONGA)',
     copyrightNotice: '© 2026 ECHPRO · Direitos reservados',
     narrationButton: 'Lito',
+    narratorDeepMaleLabel: 'Lito Nya Hansi',
     narratorMaleLabel: 'Mwamuna',
     narratorFemaleLabel: 'Mwansadzi',
     narrationVoiceLabel: 'Lito nya Filmi',
@@ -272,6 +329,24 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     narrationErrorLabel: 'Lito khiriyi',
     modeRealistaLabel: 'Zifoto',
     mode3DLabel: '3D',
+    myVoiceButton: 'Lito Langu',
+    voiceStudioTitle: 'Grava amba Ronga Lito Langu',
+    voiceStudioSubtitle:
+      'Grava ngu microfone amba tuma áudio (MP3, WAV, M4A, OGG). Lito langu lini gubika lito nya automático.',
+    selectChapterLabel: 'Sikhatulo',
+    selectCueLabel: 'Lidimi / Trecho',
+    recordButton: 'Grava Lito',
+    stopRecordingButton: 'Emisa Gravação',
+    uploadAudioButton: 'Carregar Áudio',
+    deleteRecordingButton: 'Susuma',
+    downloadRecordingButton: 'Baxa',
+    playSceneWithVoiceButton: 'Engela mu Filmi',
+    recordedBadge: 'Gravidwe',
+    recordingsSavedCount: 'lito(s) ligiridwe',
+    recordingInProgressLabel: 'Gugirwa microfone...',
+    noRecordingYetLabel: 'Khani áudio pessoal (gugira lito automático).',
+    savedRecordingNotice: 'Áudio ligiridwe.',
+    micErrorLabel: 'Microfone khariluvuli. Tuma ficheiro nya áudio.',
     gitongaNote:
       'Adaptação cultural em Gitonga (língua dos Bitonga de Inhambane e Maxixe); expressões sujeitas a revisão por falantes nativos.',
   },

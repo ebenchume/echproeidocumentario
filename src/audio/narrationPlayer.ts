@@ -2,7 +2,9 @@ import { DOCUMENTARY_CHAPTERS } from '../data/documentaryData';
 import { getLocalizedChapterText, type LanguageCode } from '../data/i18n';
 import type { DocumentaryAudioEngine } from './audioEngine';
 
-export type NarratorVoice = 'Charon' | 'Kore';
+import { getCustomVoice } from './customVoiceStore';
+
+export type NarratorVoice = 'Fenrir' | 'Charon' | 'Kore';
 
 export interface NarrationCueItem {
   chapterId: number;
@@ -96,7 +98,7 @@ function scoreVoice(v: SpeechSynthesisVoice, lang: LanguageCode, preferred: Narr
     score -= 30;
   }
 
-  const hints = preferred === 'Charon' ? MALE_VOICE_HINTS : FEMALE_VOICE_HINTS;
+  const hints = preferred === 'Kore' ? FEMALE_VOICE_HINTS : MALE_VOICE_HINTS;
   if (hints.some((h) => vn.includes(h))) score += 18;
 
   return score;
@@ -131,6 +133,7 @@ function pickBestSpeechVoice(lang: LanguageCode, preferred: NarratorVoice): Spee
  */
 export class NarrationPlayer {
   private bufferCache = new Map<string, AudioBuffer>();
+  private customBufferCache = new Map<string, AudioBuffer>();
   private rawCache = new Map<string, ArrayBuffer>();
   private inFlight = new Map<string, Promise<ArrayBuffer>>();
   private activeToken = 0;
@@ -278,10 +281,21 @@ export class NarrationPlayer {
         utterance.lang = lang === 'en' ? 'en-US' : 'pt-PT';
       }
 
-      // Natural human storytelling pace without sounding slowed or robotic
+      // Natural human storytelling pace; deeper bass pitch for Fenrir male voice
       const isStory = text.length > 220 || lang === 'pt';
-      utterance.rate = lang === 'gto' ? 0.9 : isStory ? 0.96 : 0.95;
-      utterance.pitch = voice === 'Charon' ? 0.97 : 1.01;
+      utterance.rate =
+        voice === 'Fenrir'
+          ? lang === 'gto'
+            ? 0.87
+            : isStory
+              ? 0.91
+              : 0.9
+          : lang === 'gto'
+            ? 0.9
+            : isStory
+              ? 0.96
+              : 0.95;
+      utterance.pitch = voice === 'Fenrir' ? 0.84 : voice === 'Charon' ? 0.95 : 1.01;
       utterance.volume = 1.0;
 
       utterance.onstart = () => {
@@ -369,7 +383,33 @@ export class NarrationPlayer {
     this.stopBrowserSpeech();
     audioEngine.stopVoice();
 
-    // If cloud TTS was already detected unavailable (404/429/503), go straight
+    // 1. User's own recorded or uploaded voice takes priority over AI/browser TTS
+    const customCacheId = `custom::${lang}::${chapterId}::${cueIndex}`;
+    let customBuffer = this.customBufferCache.get(customCacheId) ?? null;
+    if (!customBuffer) {
+      const rec = await getCustomVoice(lang, chapterId, cueIndex);
+      if (myToken !== this.activeToken) return;
+      if (rec?.blob) {
+        const ab = await rec.blob.arrayBuffer();
+        const decodedCustom = await audioEngine.decodeAudio(ab);
+        if (myToken !== this.activeToken) return;
+        if (decodedCustom) {
+          this.customBufferCache.set(customCacheId, decodedCustom);
+          customBuffer = decodedCustom;
+        }
+      }
+    }
+    if (customBuffer) {
+      this.statusCallback?.('speaking');
+      audioEngine.playVoiceBuffer(customBuffer, () => {
+        if (myToken === this.activeToken) {
+          this.statusCallback?.('idle');
+        }
+      });
+      return;
+    }
+
+    // 2. If cloud TTS was already detected unavailable (404/429/503), go straight
     // to the smooth, cohesive browser narrator voice with zero delay or errors.
     if (this.cloudUnavailable) {
       if (allowBrowser) {
@@ -415,11 +455,15 @@ export class NarrationPlayer {
       }
 
       this.statusCallback?.('speaking');
-      audioEngine.playVoiceBuffer(buffer, () => {
-        if (myToken === this.activeToken) {
-          this.statusCallback?.('idle');
-        }
-      });
+      audioEngine.playVoiceBuffer(
+        buffer,
+        () => {
+          if (myToken === this.activeToken) {
+            this.statusCallback?.('idle');
+          }
+        },
+        { deepWarmth: voice === 'Fenrir' },
+      );
     } catch {
       if (myToken !== this.activeToken) return;
       if (allowBrowser) {
@@ -452,6 +496,11 @@ export class NarrationPlayer {
   }
 
   public clearLastCue(): void {
+    this.lastPlayedKey = null;
+  }
+
+  public invalidateCustomVoice(lang: LanguageCode, chapterId: number, cueIndex: number): void {
+    this.customBufferCache.delete(`custom::${lang}::${chapterId}::${cueIndex}`);
     this.lastPlayedKey = null;
   }
 

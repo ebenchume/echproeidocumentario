@@ -117,13 +117,24 @@ function setCacheEntry(key: string, wav: Buffer, persist = true): void {
   }
 }
 
+function buildVoiceStyle(mode: NarrationMode, lang: AllowedLang, voice: AllowedVoice): string {
+  const base = NARRATION_STYLE[mode][lang];
+  if (voice === 'Fenrir') {
+    return `Deep, resonant, low-pitched bass-baritone male voice with rich chest resonance, calm cinematic gravitas, and warm human breath. ${base}`;
+  }
+  if (voice === 'Charon') {
+    return `Warm, steady mid-baritone male narrator voice. ${base}`;
+  }
+  return base;
+}
+
 async function synthesizeWithExpressiveModel(
   text: string,
   lang: AllowedLang,
   voice: AllowedVoice,
   mode: NarrationMode,
 ): Promise<Buffer> {
-  const style = NARRATION_STYLE[mode][lang];
+  const style = buildVoiceStyle(mode, lang, voice);
   const interaction = await audioAi.interactions.create({
     model: 'gemini-3.8-flash-tts',
     input: [
@@ -166,7 +177,7 @@ async function synthesizeWithLiteModel(
   voice: AllowedVoice,
   mode: NarrationMode,
 ): Promise<Buffer> {
-  const style = NARRATION_STYLE[mode][lang];
+  const style = buildVoiceStyle(mode, lang, voice);
   const interaction = await audioAi.interactions.create({
     model: 'gemini-3.8-flash-lite-tts',
     input: [

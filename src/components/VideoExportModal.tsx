@@ -189,7 +189,21 @@ export function VideoExportModal({
             {/* Narration voice selector */}
             <div>
               <p className="text-xs font-medium text-[#d8cfc0] mb-2">{t.narrationVoiceLabel}</p>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onVoiceEnabledChange(true);
+                    onVoiceChange('Fenrir');
+                  }}
+                  className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    voiceEnabled && voice === 'Fenrir'
+                      ? 'border-[#d99b43] bg-[#d99b43]/15 text-[#f8f3ea]'
+                      : 'border-white/12 text-[#c8bfb0] hover:bg-white/5'
+                  }`}
+                >
+                  {t.narratorDeepMaleLabel}
+                </button>
                 <button
                   type="button"
                   onClick={() => {

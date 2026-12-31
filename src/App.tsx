@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AudioLines,
   Camera,
   ChevronDown,
   ChevronUp,
@@ -33,6 +34,8 @@ import { DocumentaryAudioEngine } from './audio/audioEngine';
 import { NarrationPlayer, type NarratorVoice } from './audio/narrationPlayer';
 import { PlatesGallery } from './components/PlatesGallery';
 import { VideoExportModal } from './components/VideoExportModal';
+import { VoiceRecorderModal } from './components/VoiceRecorderModal';
+import { countAllCustomVoices } from './audio/customVoiceStore';
 
 export default function App() {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -61,11 +64,13 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(0.9);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
-  const [narratorVoice, setNarratorVoice] = useState<NarratorVoice>('Charon');
+  const [narratorVoice, setNarratorVoice] = useState<NarratorVoice>('Fenrir');
   const [narrationError, setNarrationError] = useState<string | null>(null);
   const [platesOpen, setPlatesOpen] = useState(false);
   const [platesInitialIdx, setPlatesInitialIdx] = useState(0);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [voiceStudioOpen, setVoiceStudioOpen] = useState(false);
+  const [customVoiceCount, setCustomVoiceCount] = useState(0);
   const [contextLost, setContextLost] = useState(false);
   const [renderMode, setRenderMode] = useState<'webgl' | 'fallback'>(() =>
     isCompactDevice ? 'fallback' : 'webgl',
@@ -116,6 +121,7 @@ export default function App() {
       }
     });
     narrationRef.current = narration;
+    void countAllCustomVoices().then(setCustomVoiceCount);
 
     return () => {
       narration.resetPlayback(audio);
@@ -179,8 +185,8 @@ export default function App() {
     const narration = narrationRef.current;
     if (!audio || !narration) return;
 
-    if (!hasStarted || !isPlaying || !voiceEnabled || muted || videoModalOpen) {
-      if (!isPlaying || !voiceEnabled || muted || videoModalOpen) {
+    if (!hasStarted || !isPlaying || !voiceEnabled || muted || videoModalOpen || voiceStudioOpen) {
+      if (!isPlaying || !voiceEnabled || muted || videoModalOpen || voiceStudioOpen) {
         narration.resetPlayback(audio);
       }
       return;
@@ -207,6 +213,7 @@ export default function App() {
     narratorVoice,
     videoModalOpen,
     voiceEnabled,
+    voiceStudioOpen,
   ]);
 
   // Start the documentary from 00:00 with full audio
@@ -314,12 +321,24 @@ export default function App() {
     setVideoModalOpen(true);
   }, []);
 
+  const handleOpenVoiceStudio = useCallback(() => {
+    setIsPlaying(false);
+    controllerRef.current?.setPlaying(false);
+    narrationRef.current?.resetPlayback(audioRef.current);
+    setVoiceStudioOpen(true);
+  }, []);
+
+  const handleVoiceUpdated = useCallback((lang: LanguageCode, chId: number, cueIdx: number) => {
+    narrationRef.current?.invalidateCustomVoice(lang, chId, cueIdx);
+    void countAllCustomVoices().then(setCustomVoiceCount);
+  }, []);
+
   // Keyboard shortcuts: Space (play/pause), H (hide/show controls), Left/Right (±5s)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (platesOpen || videoModalOpen) return;
+      if (platesOpen || videoModalOpen || voiceStudioOpen) return;
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
       if (e.code === 'Space') {
         e.preventDefault();
         handleTogglePlay();
@@ -335,7 +354,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentTime, handleSeek, handleTogglePlay, platesOpen, videoModalOpen]);
+  }, [currentTime, handleSeek, handleTogglePlay, platesOpen, videoModalOpen, voiceStudioOpen]);
 
   const progressPct = (currentTime / TOTAL_DURATION_SECONDS) * 100;
 
@@ -521,7 +540,7 @@ export default function App() {
                 <Play className="w-4 h-4 fill-current" />
                 {t.playDocumentary}
               </button>
-              <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
                 <button
                   type="button"
                   onClick={handleOpenVideoExport}
@@ -540,6 +559,17 @@ export default function App() {
                 >
                   <ImageIcon className="w-4 h-4" />
                   {t.referencePlates}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenVoiceStudio}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0b0d12]/80 px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-medium text-[#f4efe6] border border-white/20 hover:bg-[#191d26] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <AudioLines className="w-4 h-4 text-[#e2a84b]" />
+                  <span>{t.myVoiceButton}</span>
+                  {customVoiceCount > 0 && (
+                    <span className="text-[11px] font-mono-tabular text-[#e2a84b]">({customVoiceCount})</span>
+                  )}
                 </button>
               </div>
             </div>
@@ -795,13 +825,40 @@ export default function App() {
                   {voiceEnabled && (
                     <button
                       type="button"
-                      onClick={() => setNarratorVoice((v) => (v === 'Charon' ? 'Kore' : 'Charon'))}
+                      onClick={() =>
+                        setNarratorVoice((v) =>
+                          v === 'Fenrir' ? 'Charon' : v === 'Charon' ? 'Kore' : 'Fenrir',
+                        )
+                      }
                       className="inline-flex items-center rounded-md px-2 py-1.5 text-[10px] sm:text-[11px] font-medium text-[#e0d6c5] border border-white/12 hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       title={t.narrationVoiceLabel}
                     >
-                      {narratorVoice === 'Charon' ? t.narratorMaleLabel : t.narratorFemaleLabel}
+                      {narratorVoice === 'Fenrir'
+                        ? t.narratorDeepMaleLabel
+                        : narratorVoice === 'Charon'
+                          ? t.narratorMaleLabel
+                          : t.narratorFemaleLabel}
                     </button>
                   )}
+
+                  {/* Custom Voice Recorder / Uploader Studio */}
+                  <button
+                    type="button"
+                    onClick={handleOpenVoiceStudio}
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[10px] sm:text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      customVoiceCount > 0
+                        ? 'bg-emerald-950/45 text-emerald-200 border-emerald-400/40'
+                        : 'text-[#e0d6c5] border-white/12 hover:bg-white/10'
+                    }`}
+                    title={t.voiceStudioTitle}
+                    aria-label={t.voiceStudioTitle}
+                  >
+                    <AudioLines className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">{t.myVoiceButton}</span>
+                    {customVoiceCount > 0 && (
+                      <span className="font-mono-tabular text-[10px]">{customVoiceCount}</span>
+                    )}
+                  </button>
 
                   {/* Captions Toggle */}
                   <button
@@ -874,6 +931,17 @@ export default function App() {
         voice={narratorVoice}
         onVoiceChange={setNarratorVoice}
         onClose={() => setVideoModalOpen(false)}
+      />
+
+      {/* Custom Voice Recorder & Audio Upload Studio */}
+      <VoiceRecorderModal
+        open={voiceStudioOpen}
+        language={language}
+        initialChapterId={hasStarted ? activeChapter.id : 13}
+        initialCueIndex={hasStarted ? Math.max(0, activeCueIndex) : 0}
+        onVoiceUpdated={handleVoiceUpdated}
+        onJumpToCue={handleJumpChapter}
+        onClose={() => setVoiceStudioOpen(false)}
       />
     </div>
   );

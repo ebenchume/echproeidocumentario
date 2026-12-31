@@ -62,7 +62,11 @@ export class DocumentaryAudioEngine {
     }
   }
 
-  public playVoiceBuffer(buffer: AudioBuffer, onEnded?: () => void): void {
+  public playVoiceBuffer(
+    buffer: AudioBuffer,
+    onEnded?: () => void,
+    options?: { deepWarmth?: boolean },
+  ): void {
     if (!this.ctx) this.start();
     if (!this.ctx || !this.voiceGain) return;
     if (this.ctx.state === 'suspended') {
@@ -73,7 +77,26 @@ export class DocumentaryAudioEngine {
 
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
-    source.connect(this.voiceGain);
+
+    if (options?.deepWarmth) {
+      const lowShelf = this.ctx.createBiquadFilter();
+      lowShelf.type = 'lowshelf';
+      lowShelf.frequency.value = 140;
+      lowShelf.gain.value = 4.2;
+
+      const gentleCut = this.ctx.createBiquadFilter();
+      gentleCut.type = 'peaking';
+      gentleCut.frequency.value = 3400;
+      gentleCut.Q.value = 1.0;
+      gentleCut.gain.value = -1.5;
+
+      source.connect(lowShelf);
+      lowShelf.connect(gentleCut);
+      gentleCut.connect(this.voiceGain);
+    } else {
+      source.connect(this.voiceGain);
+    }
+
     this.currentVoiceSource = source;
 
     source.onended = () => {
